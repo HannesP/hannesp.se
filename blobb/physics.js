@@ -39,11 +39,13 @@
   const ICE = "~";
   const BOUNCY = "^";
   const CRUMBLE = "%";
+  const HOLES = "opq";       // each letter appears twice: a hole and its partner
   const PLAIN = "#T" + ICE + BOUNCY + CRUMBLE; // solid tiles besides doors and buttons
 
   // Level legend: '#' platform, 'T' target platform, 'S' start, '.' air,
   // 'r' 'b' keys, 'R' 'B' their doors, '1'-'9' buttons, 'X' 'Y' button doors,
-  // '~' ice, '^' bouncy, '%' crumbling.
+  // '~' ice, '^' bouncy, '%' crumbling, 'o' 'p' 'q' holes. A letter must appear
+  // exactly twice: a blob entering one comes out of the other at the same speed.
   // Each button needs an entry such as { opens: "X", x: 300, y: 500 }: the
   // impact speed in px/s it takes. x > 0 means moving right, y > 0 moving down.
   // An axis that is left out does not matter.
@@ -66,9 +68,12 @@
     if (!start) throw new Error(`Level "${def.name}" has no start`);
     const keys = [];
     const buttons = {};
+    const holes = {}; // letter -> [{ col, row, id }, ...]
     rows.forEach((line, r) => {
       [...line].forEach((ch, c) => {
-        if (ch === "r" || ch === "b") {
+        if (HOLES.includes(ch)) {
+          (holes[ch] = holes[ch] || []).push({ col: c, row: r, id: cellId(c, r) });
+        } else if (ch === "r" || ch === "b") {
           keys.push({
             id: `${c},${r};`, color: ch,
             x: (c + 0.5) * C.TILE, y: (r + 0.5) * C.TILE,
@@ -82,7 +87,10 @@
         }
       });
     });
-    return { name: def.name, par: def.par, hint: def.hint, rows, start, keys, buttons };
+    for (const [ch, ends] of Object.entries(holes)) {
+      if (ends.length !== 2) throw new Error(`Level "${def.name}": hole '${ch}' needs exactly two ends`);
+    }
+    return { name: def.name, par: def.par, hint: def.hint, rows, start, keys, buttons, holes };
   }
 
   const cellId = (col, row) => `${col},${row};`;
@@ -128,6 +136,7 @@
       open: "",  // doors that have been opened
       cracking: [], // crumbling tiles on their way out: { id, left } in seconds
       broken: "",   // ids of crumbled tiles
+      hole: "",     // id of the hole the blob just came out of, until it leaves it
     };
   }
 
@@ -159,7 +168,9 @@
   }
 
   // Reacts to the blob running into tiles at the given velocity.
-  function touch(level, blob, cells, impact, events) {
+  // axis is "x" for a side hit and "y" for a hit on a floor or ceiling. A button
+  // only reacts on the face its plate is on, so the axis has to be one it asks for.
+  function touch(level, blob, cells, impact, events, axis) {
     for (const { col, row } of cells) {
       const t = tileAt(level, col, row, blob);
       const key = t.toLowerCase();
@@ -169,7 +180,8 @@
         events.push({ type: "unlock", door: t });
       }
       const button = level.buttons[t];
-      if (button && !blob.open.includes(button.opens)) {
+      const along = axis === "x" ? impact.vx : impact.vy;
+      if (button && !blob.open.includes(button.opens) && button[axis] && along * button[axis] > 0) {
         // How much of the required speed was reached on each axis; 1 is enough.
         const share = (need, v) => (need ? Math.max(0, v / need) : null);
         const x = share(button.x, impact.vx);
@@ -215,6 +227,24 @@
     blob.cracking = next.filter((c) => c.left > 0);
   }
 
+  // Sends the blob through a hole it is in the middle of, keeping its velocity.
+  // The hole it comes out of is ignored until the blob has moved out of it.
+  function enterHoles(level, blob, events) {
+    const col = Math.floor((blob.x + C.BLOB_W / 2) / C.TILE);
+    const row = Math.floor((blob.y + C.BLOB_H / 2) / C.TILE);
+    const id = cellId(col, row);
+    if (blob.hole && blob.hole !== id) blob.hole = "";
+    const letter = level.rows[row] && level.rows[row][col];
+    if (!letter || !HOLES.includes(letter) || id === blob.hole) return;
+    const out = level.holes[letter].find((h) => h.id !== id);
+    blob.x = (out.col + 0.5) * C.TILE - C.BLOB_W / 2;
+    blob.y = (out.row + 0.5) * C.TILE - C.BLOB_H / 2;
+    blob.hole = out.id;
+    blob.grounded = false;
+    blob.sliding = false;
+    events.push({ type: "portal" });
+  }
+
   const supported = (level, blob) => solidCells(level, blob, blob.x, blob.y + 1).length > 0;
 
   // Stops the blob where it is, on top of the given tile row.
@@ -243,7 +273,7 @@
       : (Math.max(...cols) + 1) * C.TILE;
     events.push({ type: "wall", speed: Math.abs(blob.vx) });
     blob.vx = -blob.vx * restitution(level, blob, hits, C.WALL_BOUNCE);
-    touch(level, blob, hits, impact, events);
+    touch(level, blob, hits, impact, events, "x");
   }
 
   function slide(level, blob, dt, events) {
@@ -319,17 +349,18 @@
         const row = Math.min(...rows);
         blob.y = row * C.TILE - C.BLOB_H;
         events.push({ type: "land", speed: blob.vy });
-        touch(level, blob, hits, impact, events);
+        touch(level, blob, hits, impact, events, "y");
         land(level, blob, row, impact, events);
       } else {
         blob.y = (Math.max(...rows) + 1) * C.TILE;
         events.push({ type: "ceiling", speed: Math.abs(blob.vy) });
         blob.vy = -blob.vy * restitution(level, blob, hits, C.CEIL_BOUNCE);
-        touch(level, blob, hits, impact, events);
+        touch(level, blob, hits, impact, events, "y");
       }
     }
 
     collectKeys(level, blob, events);
+    enterHoles(level, blob, events);
     if (blob.y > C.HEIGHT) events.push({ type: "fall" });
     return events;
   }

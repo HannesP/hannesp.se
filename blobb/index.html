@@ -60,7 +60,6 @@
       font-size: 4.4cqh;
       white-space: nowrap;
     }
-    #level { overflow: hidden; text-overflow: ellipsis; }
     .spacer { flex: 1; }
     button {
       position: relative;
@@ -100,9 +99,9 @@
           <span class="spacer"></span>
           <span>Jumps <b id="jumps">0</b> / par <b id="par"></b></span>
           <span>Falls <b id="falls">0</b></span>
-          <button id="prev" aria-label="Previous level">‹</button>
+          <button id="prev" hidden aria-label="Previous level">‹</button>
           <button id="restart" aria-label="Restart level">↻</button>
-          <button id="next" aria-label="Next level">›</button>
+          <button id="next" hidden aria-label="Next level">›</button>
           <button id="full" aria-label="Full screen" hidden>⛶</button>
         </div>
       </div>
