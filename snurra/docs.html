@@ -5,36 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>snurra docs</title>
     <style>
-      /* The app's palette: flat, square, white (or near-black), with the blue bar on top. */
-      :root {
-        --bg: #ffffff;
-        --text: #111111;
-        --muted: #555555;
-        --line: #cccccc;
-        --rule: #767676;
-        --panel: #f6f6f6;
-        --bar: #e4edf7;
-        --bar-line: #7f9cbf;
-        --bar-hi: #bcd3ee;
-        --accent: #111111;
-        --err: #b00020;
-        --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #121212;
-          --text: #dddddd;
-          --muted: #999999;
-          --line: #3a3a3a;
-          --rule: #7a7a7a;
-          --panel: #1a1a1a;
-          --bar: #1b2635;
-          --bar-line: #4d6a93;
-          --bar-hi: #33507a;
-          --accent: #ffffff;
-          --err: #ff8a80;
-        }
-      }
       * { box-sizing: border-box; }
       body {
         margin: 0;
@@ -64,20 +34,25 @@
         padding: 24px 16px 64px;
         align-items: start;
       }
-      nav { position: sticky; top: 16px; font: 13px/1.5 var(--mono); }
+      nav { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; font: 13px/1.5 var(--mono); }
+      nav p { margin: 14px 0 2px; font-weight: 700; }
+      nav p:first-child { margin-top: 0; }
       nav ul { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
       nav li { margin: 0; }
-      nav a { display: block; padding: 2px 0 2px 12px; margin-left: -1px; border-left: 2px solid transparent; text-decoration: none; color: var(--muted); }
+      nav a { display: block; padding: 1px 0 1px 12px; margin-left: -1px; border-left: 2px solid transparent; text-decoration: none; color: var(--muted); }
+      nav p a { padding: 0; margin: 0; border: 0; color: var(--text); }
       nav a:hover { color: var(--text); background: none; border-left-color: var(--bar-line); }
       @media (max-width: 760px) {
         .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 12px; }
-        nav { position: static; margin-bottom: 16px; }
+        nav { position: static; max-height: none; margin-bottom: 16px; }
+        nav p { margin-top: 8px; }
         nav ul { display: flex; flex-wrap: wrap; gap: 0 14px; border-left: 0; }
         nav a { padding: 2px 0; border-left: 0; }
       }
       article { min-width: 0; max-width: 46rem; }
-      h2 {
-        margin: 40px 0 8px;
+      h2 { margin: 56px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--bar-line); font: 700 17px/1.4 var(--mono); scroll-margin-top: 16px; }
+      h3 {
+        margin: 32px 0 8px;
         padding-top: 8px;
         border-top: 1px solid var(--rule);
         font: 600 12px/1.5 var(--mono);
@@ -86,8 +61,8 @@
         color: var(--muted);
         scroll-margin-top: 16px;
       }
-      h2:first-of-type { margin-top: 24px; }
-      h3 { margin: 24px 0 4px; font: 700 13px/1.5 var(--mono); }
+      h2 + h3, h2 + p + h3 { border-top: 0; margin-top: 16px; }
+      h4 { margin: 24px 0 4px; font: 700 13px/1.5 var(--mono); scroll-margin-top: 16px; }
       p, ul, ol { margin: 8px 0; }
       li { margin: 2px 0; }
       code {
@@ -109,12 +84,26 @@
         overflow-x: auto;
       }
       pre code { background: none; border: 0; padding: 0; font-size: inherit; }
-      table { border-collapse: collapse; margin: 10px 0; font-size: 14px; display: block; overflow-x: auto; }
-      th, td { text-align: left; padding: 3px 16px 3px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-      th { font-weight: 400; color: var(--muted); background: var(--panel); }
-      .note { color: var(--muted); }
+      article > table { border-collapse: collapse; margin: 10px 0; font-size: 14px; display: block; overflow-x: auto; }
+      article > table th, article > table td { text-align: left; padding: 3px 16px 3px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      article > table th { font-weight: 400; color: var(--muted); background: var(--panel); }
+      /* An example's result, drawn under its code by src/docs.ts with the app's own tables and charts. */
+      .demo { margin: -11px 0 16px; padding: 6px 12px 8px; border: 1px solid var(--line); border-left: 3px solid var(--bar-line); font: 13px/1.5 var(--mono); }
+      .demo .row { max-width: 26rem; }
+      .demo .options-row { grid-template-columns: minmax(0, 12em) minmax(0, 1fr); gap: 16px; }
+      .demo .chart { width: min(440px, 100%); }
+      .demo .chart-block { margin: 0; }
+      .demo button { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); padding: 2px 10px; cursor: pointer; }
+      .demo .grid th { position: static; }
+      .demo .grid .scroll { overflow-x: auto; }
+      .demo .grid .sticky-first th:first-child { position: sticky; }
+      .demo-keys:has(+ div:not(:empty)) { padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+      .demo-name { font-weight: 700; margin-top: 6px; }
       .lead { font-size: 16px; color: var(--muted); }
     </style>
+    <script type="module" crossorigin src="./assets/docs-DH3B_hEo.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/gridTable-DVOeRVM9.js">
+    <link rel="stylesheet" crossorigin href="./assets/docs-BgMn87kf.css">
   </head>
   <body>
     <header>
@@ -123,25 +112,50 @@
     </header>
     <div class="layout">
       <nav aria-label="On this page">
+        <p><a href="#language">1. The language</a></p>
         <ul>
-          <li><a href="#start">Getting started</a></li>
+          <li><a href="#start">Lines and results</a></li>
           <li><a href="#values">Values and names</a></li>
           <li><a href="#math">Operators and functions</a></li>
           <li><a href="#logic">Conditions</a></li>
           <li><a href="#dates">Dates</a></li>
-          <li><a href="#tables">Tables</a></li>
+          <li><a href="#errors">Errors</a></li>
+          <li><a href="#verify">Checks: verify</a></li>
+        </ul>
+        <p><a href="#tables">2. Tables</a></p>
+        <ul>
+          <li><a href="#literal">Writing a table</a></li>
+          <li><a href="#chains">Steps and chains</a></li>
           <li><a href="#filter">Filtering and lookups</a></li>
           <li><a href="#columns">New columns: with</a></li>
           <li><a href="#groups">Grouping: by</a></li>
+          <li><a href="#across">Pivot: across</a></li>
+          <li><a href="#sort">Sorting and limiting</a></li>
+          <li><a href="#keep">keep and drop</a></li>
+          <li><a href="#complete">complete</a></li>
           <li><a href="#series">Series</a></li>
-          <li><a href="#paste">Pasting data</a></li>
+        </ul>
+        <p><a href="#presentation">3. Presentation</a></p>
+        <ul>
+          <li><a href="#hints">Hints</a></li>
           <li><a href="#hidden">Hiding lines</a></li>
+          <li><a href="#key">Key results</a></li>
           <li><a href="#notes">Notes for the reader</a></li>
           <li><a href="#options">Offering choices</a></li>
+          <li><a href="#filtering">Narrowing a table</a></li>
           <li><a href="#charts">Charts</a></li>
+          <li><a href="#blocks">Long and wide tables</a></li>
+          <li><a href="#colours">Colours</a></li>
+          <li><a href="#defaults">Defaults for new rows</a></li>
           <li><a href="#sheets">Sheets</a></li>
-          <li><a href="#errors">Errors</a></li>
-          <li><a href="#views">The editor</a></li>
+        </ul>
+        <p><a href="#app">4. The app</a></p>
+        <ul>
+          <li><a href="#views">Views</a></li>
+          <li><a href="#inputs">The Inputs panel</a></li>
+          <li><a href="#help">Writing and getting help</a></li>
+          <li><a href="#paste">Pasting data</a></li>
+          <li><a href="#share">Sharing</a></li>
         </ul>
       </nav>
       <article>
@@ -149,8 +163,13 @@
           A snurra document is plain text that calculates as you type. Write what you know, say how the rest follows from
           it, and hand the document to someone who can change the numbers and watch the answers move.
         </p>
+        <p>
+          The docs come in four chapters: <a href="#language">the language</a>, <a href="#tables">tables</a>, <a href="#presentation">presentation</a> (the hints that decide how a document looks to its reader) and <a href="#app">the app</a> you write it in.
+        </p>
 
-        <h2 id="start">Getting started</h2>
+        <h2 id="language">1. The language</h2>
+
+        <h3 id="start">Lines, inputs and results</h3>
         <p>Every line is <code>name = expression</code>, or just an expression. Everything after <code>#</code> is a comment.</p>
         <pre data-snurra><code># Mortgage
 loan = 8_000_000
@@ -171,17 +190,9 @@ mortgage = (loan * amortization + loan * interest) / 12   # per month</code></pr
           <code>=</code> is always an assignment, so to compare on a line of its own, put the comparison in
           parentheses: <code>(a = b)</code>.
         </p>
-        <p>
-          Try <strong>Help → Examples</strong> in the header to open a ready-made document. Choosing one replaces what
-          you have, and undo (Ctrl or Cmd+Z) brings it back.
-        </p>
-        <p>
-          Line numbers are hidden, since an error is marked in red and the problem list takes you to it. Turn them on
-          under <strong>Settings</strong> in the header.
-        </p>
 
-        <h2 id="values">Values and names</h2>
-        <h3>Kinds of value</h3>
+        <h3 id="values">Values and names</h3>
+        <h4>Kinds of value</h4>
         <table>
           <tr><th>Kind</th><th>Written</th><th>Notes</th></tr>
           <tr><td>Number</td><td><code>1250.50</code>, <code>8_000_000</code>, <code>3%</code></td><td><code>.</code> is always the decimal point; <code>_</code> is for readability; <code>3%</code> means 0.03</td></tr>
@@ -199,7 +210,7 @@ mortgage = (loan * amortization + loan * interest) / 12   # per month</code></pr
           <code>130_000_000</code>.
         </p>
 
-        <h3>Names</h3>
+        <h4>Names</h4>
         <ul>
           <li>Letters (including å, ä, ö), digits and <code>_</code>. No spaces, and no starting with a digit.</li>
           <li>Case does not matter: <code>Loan</code> and <code>loan</code> are the same name. The first spelling is the one shown.</li>
@@ -207,52 +218,81 @@ mortgage = (loan * amortization + loan * interest) / 12   # per month</code></pr
           <li>Each name can be defined once. Words that mean something in the language (<code>where</code>, <code>by</code>, <code>table</code>, <code>sort</code>, <code>with</code>, <code>row</code>, <code>prev</code>, function names, …) can't be names.</li>
         </ul>
 
-        <h2 id="math">Operators and functions</h2>
-        <p>
-          An expression can go on over several lines: a <code>(</code> that is not closed on its line goes on below
-          it, on lines indented more, until it is closed. A comment may end any line, and a hint
-          (<code>@hidden</code>) goes at the end of the last one.
-        </p>
-        <pre data-snurra><code>weight = 3
-
-shipping = if(
-    weight &lt; 1, 20,    # small parcel
-    weight &lt; 5, 45,
-    90
-  )</code></pre>
-        <p>
-          The closing bracket may be in the column of the statement, but every other line has to be indented, and a
-          blank line ends an unfinished expression: that is what keeps a forgotten <code>)</code> from taking the next
-          statement with it. The error says which bracket was left open.
-        </p>
+        <h3 id="math">Operators and functions</h3>
         <p>
           <code>+ - * /</code>, <code>^</code> for power, and parentheses. Precedence is the usual one, and
           <code>-2^2</code> is −4. There is no <code>%</code> operator: <code>3%</code> is just the number 0.03, so
           <code>100 + 20%</code> is 100.2, not 120. For 20 percent more, write <code>100 * (1 + 20%)</code>.
+          Function names are case-insensitive.
         </p>
+
+        <h4>Numbers and choices</h4>
         <table>
           <tr><th>Function</th><th>What it does</th></tr>
-          <tr><td><code>min</code>, <code>max</code>, <code>avg</code>, <code>sum</code></td><td>Over several values, <code>max(0, x)</code>, or over one column, <code>sum(budget.limit)</code></td></tr>
+          <tr><td><code>abs</code>, <code>floor</code>, <code>ceil</code></td><td>Absolute value; whole number below or above</td></tr>
+          <tr><td><code>round(x)</code>, <code>round(x, n)</code></td><td>Rounds half away from zero, optionally to <code>n</code> decimals</td></tr>
+          <tr><td><code>mod(m, n)</code></td><td>The remainder of <code>m</code> divided by <code>n</code>; it has the sign of <code>n</code>, so <code>mod(-1, 7)</code> is 6</td></tr>
+          <tr><td><code>if(cond, a, b)</code></td><td><code>a</code> if the condition holds, otherwise <code>b</code>. With more cases: <code>if(cond1, a, cond2, b, otherwise)</code>, the first one that holds</td></tr>
+          <tr><td><code>replace_blank(x, y)</code></td><td><code>x</code>, or <code>y</code> where <code>x</code> is blank (not for <code>0</code> or an error). Use it before adding up a column that <code>complete</code> left blanks in</td></tr>
+          <tr><td><code>percent(x)</code></td><td>The same number, marked as a percent: <code>percent(paid / total)</code> shows 0.375 as <code>37.5%</code>. It does not multiply by 100</td></tr>
+        </table>
+
+        <h4>Adding up and picking out</h4>
+        <table>
+          <tr><th>Function</th><th>What it does</th></tr>
+          <tr><td><code>min</code>, <code>max</code>, <code>avg</code>, <code>sum</code></td><td>Over several values, <code>max(0, x)</code>, or over one column of a <a href="#tables">table</a>, <code>sum(budget.limit)</code></td></tr>
+          <tr><td><code>median</code></td><td>The middle value, or the average of the two middle ones; over several values or one column</td></tr>
           <tr><td><code>count</code></td><td>Non-blank values in a column, or rows in a table</td></tr>
           <tr><td><code>mode</code></td><td>The most common value (a tie goes to the smallest)</td></tr>
           <tr><td><code>first</code>, <code>last</code></td><td>First or last filled value of a column</td></tr>
-          <tr><td><code>abs</code>, <code>floor</code>, <code>ceil</code></td><td>Absolute value; whole number below or above</td></tr>
-          <tr><td><code>round(x)</code>, <code>round(x, n)</code></td><td>Rounds half away from zero, optionally to <code>n</code> decimals</td></tr>
+          <tr><td><code>any</code>, <code>all</code></td><td><code>or</code> and <code>and</code> over a column or several values: <code>any(invoices.paid)</code>, <code>all(invoices.amount &gt; 0)</code>. Only true and false (not 1 or 0); a blank gives a blank unless another value already decides it, as with <code>and</code> and <code>or</code>; with no values at all it is an error</td></tr>
+        </table>
+        <p>
+          <code>sum(5)</code> is an error: with one argument, the aggregate functions need a column.
+        </p>
+
+        <h4>Text</h4>
+        <table>
+          <tr><th>Function</th><th>What it does</th></tr>
           <tr><td><code>concat(a, b, ...)</code>, <code>to_text(x, n)</code></td><td>Write values one after the other as text (<code>concat(done, "/", total, " items")</code>); numbers read like the results (2 decimals) and <code>to_text(x, n)</code> gives exactly <code>n</code></td></tr>
           <tr><td><code>part(t, from, n)</code>, <code>split(t, sep, n)</code></td><td>Cut text: <code>n</code> characters from character <code>from</code> (negative counts from the end), or piece <code>n</code> between separators</td></tr>
           <tr><td><code>contains(t, x)</code>, <code>replace(t, old, new)</code></td><td>Exact, like <code>=</code>: <code>"Coffee"</code> does not contain <code>"coffee"</code>. Fold the case first with <code>lower</code> to ignore it</td></tr>
           <tr><td><code>trim(t)</code>, <code>upper(t)</code>, <code>lower(t)</code></td><td>Clean up text or change its case</td></tr>
           <tr><td><code>to_number(t)</code>, <code>to_date(t)</code></td><td>Read text as a number (<code>1_234.5</code>, <code>12%</code>) or a date (<code>2026-03-14</code>)</td></tr>
-          <tr><td><code>replace_blank(x, y)</code></td><td><code>x</code>, or <code>y</code> where <code>x</code> is blank (not for <code>0</code> or an error). Use it before adding up a column that <code>complete</code> left blanks in</td></tr>
-          <tr><td><code>mod(m, n)</code></td><td>The remainder of <code>m</code> divided by <code>n</code>; it has the sign of <code>n</code>, so <code>mod(-1, 7)</code> is 6</td></tr>
-          <tr><td><code>if(cond, a, b)</code></td><td><code>a</code> if the condition holds, otherwise <code>b</code>. With more cases: <code>if(cond1, a, cond2, b, otherwise)</code>, the first one that holds</td></tr>
+        </table>
+
+        <h4>Maths</h4>
+        <table>
+          <tr><th>Function</th><th>What it does</th></tr>
+          <tr><td><code>sqrt(x)</code>, <code>exp(x)</code></td><td>Square root; e to the power of <code>x</code></td></tr>
+          <tr><td><code>ln(x)</code>, <code>log(x)</code>, <code>log(x, base)</code></td><td>Logarithm with base e, base 10, or a base of your own</td></tr>
+          <tr><td><code>sin</code>, <code>cos</code>, <code>tan</code></td><td>Of an angle in radians</td></tr>
+          <tr><td><code>asin</code>, <code>acos</code>, <code>atan</code>, <code>atan2(y, x)</code></td><td>The angle, in radians; <code>atan2</code> gives the angle of the point (<code>x</code>, <code>y</code>)</td></tr>
+          <tr><td><code>to_radians(x)</code>, <code>to_degrees(x)</code></td><td>Convert between degrees and radians</td></tr>
         </table>
         <p>
-          Function names are case-insensitive. <code>sum(5)</code> is an error: with one argument, the aggregate functions
-          need a column.
+          A value outside a function's range, such as <code>sqrt(-1)</code> or <code>ln(0)</code>, is an error.
+          Results are exact to 40 digits, so <code>sin(pi)</code> is very close to 0 but not equal to it:
+          <code>round</code> before comparing.
         </p>
 
-        <h2 id="logic">Conditions</h2>
+        <h4>Finance</h4>
+        <table>
+          <tr><th>Function</th><th>What it does</th></tr>
+          <tr><td><code>pmt(rate, periods, loan)</code></td><td>The payment each period that pays off a loan, as a positive number. <code>rate</code> is per period, so use <code>yearly / 12</code> for monthly payments; <code>periods</code> is 1 to 1000</td></tr>
+          <tr><td><code>npv(rate, cash_flows)</code></td><td>The present value of a column of cash flows, or of several values. The first one is now and is not discounted (Excel discounts it), and a blank is an error</td></tr>
+        </table>
+        <pre data-snurra><code>payment = pmt(6% / 12, 360, 2_000_000)    # per month
+
+value = npv(8%, -1000, 400, 400, 400)</code></pre>
+
+        <h4>Constants</h4>
+        <ul>
+          <li><code>pi</code> is 3.14159…: <code>area = pi * radius ^ 2</code>.</li>
+          <li><code>inf</code> is greater than every number and <code>-inf</code> less than every number, which makes them the <a href="#brackets">open end of a bracket</a>. They can be compared and used in <code>min</code> and <code>max</code>, but not calculated with, and <code>inf = inf</code> is an error.</li>
+        </ul>
+
+        <h3 id="logic">Conditions</h3>
         <p>
           Compare with <code>=</code>, <code>&lt;&gt;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>,
           <code>&gt;=</code>. At the start of a line <code>=</code> assigns; anywhere else it compares. Combine with
@@ -267,27 +307,74 @@ fee = if(ok, 0, 500)</code></pre>
           <code>if(x = 0, 0, 1 / x)</code> is safe when <code>x</code> is 0.
         </p>
 
-        <h2 id="dates">Dates</h2>
+        <h4>Expressions over several lines</h4>
         <p>
-          A date is written <code>2024-03-01</code>. There is deliberately no <code>today()</code>, since that would make
-          the same document mean something different tomorrow. Make today an input instead and let the reader set it.
+          An expression can go on over several lines: a <code>(</code> that is not closed on its line goes on below
+          it, on lines indented more, until it is closed. A comment may end any line, and a hint
+          (<code>@hidden</code>) goes on a line above the statement.
+        </p>
+        <pre data-snurra><code>weight = 3
+
+shipping = if(
+    weight &lt; 1, 20,    # small parcel
+    weight &lt; 5, 45,
+    90
+  )</code></pre>
+        <p>
+          The closing bracket may be in the column of the statement, but every other line has to be indented, and a
+          blank line ends an unfinished expression: that is what keeps a forgotten <code>)</code> from taking the next
+          statement with it. The error says which bracket was left open.
+        </p>
+
+        <h3 id="dates">Dates</h3>
+        <p>
+          A date is written <code>2024-03-01</code>. There is no <code>today()</code> function. The name <code>today</code> is the reader's current date unless the document defines it: a line such as <code>today = 2024-03-15</code> pins it, so that the document gives the same answers on any day. Like any name, a <code>today</code> line of your own goes above the lines that use it.
         </p>
         <pre data-snurra><code>today = 2024-03-15
 invoice_date = 2024-02-20
 due = invoice_date + 30 days
 days_late = if(today > due, today - due, 0)
-quarter = floor((month_of(due) + 2) / 3)</code></pre>
+quarter = quarter_of(due)</code></pre>
         <ul>
           <li><code>date - date</code> is a number of days; <code>date + 30</code> and <code>date + 1 month</code> are dates.</li>
           <li>Month arithmetic keeps the day, or clamps to the end of a shorter month: 31 January plus 1 month is 29 February (2024).</li>
-          <li>Functions: <code>year_of</code>, <code>month_of</code>, <code>day_of</code>, <code>weekday_of</code> (1 is Monday), <code>add_months(d, n)</code> and <code>month_start(d)</code>.</li>
+          <li>Functions: <code>year_of</code>, <code>month_of</code>, <code>day_of</code>, <code>weekday_of</code> (1 is Monday), <code>quarter_of</code> (1 to 4), <code>add_months(d, n)</code>, <code>month_start(d)</code>, <code>quarter_start(d)</code> and <code>month_end(d)</code> (the last day of the month).</li>
           <li><code>month_start(d)</code> is the usual key for grouping by month. Such dates are shown as a month name and year.</li>
+          <li><code>quarter_start(d)</code> does the same for quarters, shown as <code>Q3 2026</code>. <code>quarter_of(d)</code> is only the number, so grouping by it mixes the years.</li>
           <li><code>weekday_of(d)</code> is shown as a day name (Mon, Tue, …) but is still the number 1 to 7. Adding or subtracting whole days keeps it a weekday while it stays between 1 and 7: Friday + 1 is Saturday, but Sunday + 1 is a plain 8. Multiplying and dividing give plain numbers.</li>
           <li>A date never equals text: <code>d = "2024-01-01"</code> is an error. Write it without quotes.</li>
           <li>Impossible dates (<code>2023-02-29</code>) are errors, never rolled over to the next month. <code>2024 - 03 - 01</code> with spaces is subtraction.</li>
         </ul>
 
-        <h2 id="tables">Tables</h2>
+        <h3 id="errors">Errors</h3>
+        <p>
+          A mistake on one line is shown on that line, in plain language, and never stops the rest of the document. Lines
+          that depend on a broken line show the same problem, so a wrong number is never shown quietly. While you type,
+          new errors are held back for a moment so half-written lines don't flash red.
+        </p>
+        <p>
+          Documents always finish: there are no loops or recursion beyond the bounded series, and nothing in a document
+          is ever run as code.
+        </p>
+
+        <h3 id="verify">Checks: verify</h3>
+        <p>
+          <code>verify(condition)</code> on a line of its own checks that something holds. When it does, the line shows
+          <code>true</code>. When it doesn't, the line is an error that shows what each side of a comparison came to.
+        </p>
+        <pre data-snurra><code>anna = 60%
+bo = 40%
+
+verify(anna + bo = 100%)</code></pre>
+        <p>
+          A check that can't be calculated, or is blank, is an error too, so it never passes quietly. It defines no name,
+          so a failed check breaks nothing else, and it can't be part of another expression. For a tolerance, write it
+          into the condition: <code>verify(abs(a - b) &lt; 0.01)</code>.
+        </p>
+
+        <h2 id="tables">2. Tables</h2>
+
+        <h3 id="literal">Writing a table</h3>
         <p>
           <code>name = table</code> followed by indented lines: the first is the column names, the rest are rows. Cells are
           separated by commas. Leave a cell empty for "no value".
@@ -302,43 +389,25 @@ quarter = floor((month_of(due) + 2) / 3)</code></pre>
           <li>Text with a comma in it is quoted: <code>"Smith, John"</code>. A column is numbers if every filled cell is a number, otherwise text.</li>
           <li>A blank is not zero. Totals skip blanks, and arithmetic with a blank gives a blank.</li>
           <li>A row with the wrong number of cells makes the whole table an error, so a total never silently skips data.</li>
-          <li>Tables are inputs: in the Inputs panel they are an editable grid. Tab and Enter move between cells, and typing in the empty last row adds a row.</li>
+          <li>A typed-in table is an input: in the <a href="#inputs">Inputs panel</a> it is an editable grid.</li>
           <li>Columns line up automatically as you type. The spaces are only for reading.</li>
+          <li>In the code, Tab moves to the next cell of a row and Shift+Tab to the previous one, on into the rows below and above.</li>
         </ul>
-        <p>
-          A table with many columns can be narrowed to the ones worth showing: <code>keep</code> names the columns to
-          keep, and <code>drop</code> names the ones to leave out (use one or the other, not both).
-          <code>keep</code> gives the columns in the order you write them, so it also reorders, and
-          <code>as</code> renames a column.
-        </p>
-        <pre data-snurra><code>wide = table
-  dept,  limit, owner, phone,    level
-  Sales, 50000, Anna,  555-0101, 2
-  Ops,   30000, Bo,    555-0102, 3
 
-overview = wide keep dept, limit
-no_contact = wide drop owner, phone
-renamed = wide keep dept as team, limit as cap</code></pre>
+        <h3 id="chains">Steps and chains</h3>
         <p>
-          <code>keep</code> and <code>drop</code> go in a chain after <code>where</code> and <code>with</code>. Before
-          <code>sort</code> and <code>limit</code> the sort sees only the columns that are left:
-          <code>top = wide keep dept, limit sort limit desc limit 1</code>. After them, once, they only choose what is
-          shown, so a column that was needed for the order can go:
-          <code>top = wide sort limit desc limit 1 keep dept</code>.
+          A new table is made from another by a chain of steps: <code>top = expenses where amount &gt; 500 sort amount desc limit 3</code>. The table you start from does not change.
         </p>
-        <p>
-          A table with a date (or month, or whole number) column that has gaps can be given a row for every step with
-          <code>complete</code>: <code>daily = sales complete</code>. The first column is the index (it is also the x axis of a chart), so
-          use <code>keep</code> to put another column first. The new rows are blank in the other columns,
-          so a chart of it has an even x axis. Each value of the column must appear only once.
-        </p>
-        <p>
-          A column whose name starts with <code>_</code> and a letter is a <strong>private</strong> step of the
-          calculation: <code>_num_done = count(...)</code>, then <code>progress = concat(_num_done, "/", _num_total)</code>.
-          The columns after it can read it, but it is not a column of the table, so tables made from it never carry it.
-          The editor still shows it (dimmed, under "Show hidden") so you can check the step. Use <code>@hidden</code>
-          instead for data that must stay in the table but out of sight.
-        </p>
+        <table>
+          <tr><th>Step</th><th>What it does</th></tr>
+          <tr><td><code>where</code></td><td><a href="#filter">Keeps the rows that match</a></td></tr>
+          <tr><td><code>with</code></td><td><a href="#columns">Adds calculated columns</a></td></tr>
+          <tr><td><code>by</code></td><td><a href="#groups">Makes one row per group</a>, and with <code>across</code> <a href="#across">one column per value</a></td></tr>
+          <tr><td><code>rank</code></td><td>Adds a column that numbers the rows, as in <code>scores rank points desc</code></td></tr>
+          <tr><td><code>sort</code>, <code>limit</code></td><td><a href="#sort">Orders the rows and keeps the first ones</a></td></tr>
+          <tr><td><code>keep</code>, <code>drop</code></td><td><a href="#keep">Chooses the columns</a></td></tr>
+          <tr><td><code>complete</code></td><td><a href="#complete">Adds the rows that are missing from a sequence</a></td></tr>
+        </table>
         <p>
           The steps of a chain can go on the lines below the statement, one on each line, indented. The lines are joined,
           so this means the same as writing them all on one line: <code>top = expenses</code>, then
@@ -347,18 +416,13 @@ renamed = wide keep dept as team, limit as cap</code></pre>
           <code>drop</code>, <code>complete</code>, <code>rank</code>, <code>sort</code> or <code>limit</code> and is not
           a name being defined (<code>limit = 5</code> is a column). A blank line ends the steps.
         </p>
-        <p>
-          A <code>by</code> is a step like the others: the <code>with</code> right after it says what each group gives,
-          and the steps after that see the finished table, as in <code>fig = expenses by date across descr with sum(amount)
-          complete</code>.
-        </p>
 
-        <h2 id="filter">Filtering and lookups</h2>
+        <h3 id="filter">Filtering and lookups</h3>
         <p>
           <code>where</code> keeps the rows that match. <code>lookup</code> is the same, but insists on
           exactly one match, and gives a single value or a row.
         </p>
-        <pre data-snurra><code>budget = table
+        <pre data-snurra data-result><code>budget = table
   dept,  limit, owner
   Sales, 50000, Ana
   Ops,   30000, Ben
@@ -387,17 +451,28 @@ n_big = count(expenses.amount where expenses.amount > 500)</code></pre>
           <li>If a bare name could mean a column of two tables, or a column and one of your own names, you get an error that lists the candidates. Write <code>table.column</code> to be explicit.</li>
         </ul>
 
-        <h2 id="columns">New columns: with</h2>
+        <h4 id="brackets">Brackets</h4>
+        <p>
+          To find which range a number falls in, list the upper limits in ascending order, ending with
+          <code>inf</code>, and take the first one that is above the number.
+        </p>
+        <pre data-snurra data-result><code>brackets = table
+  under, label
+  30,  "1-29 days"
+  60,  "30-59 days"
+  inf, "60 days or more"
+
+age = 45
+label = first(brackets.label where age &lt; brackets.under)</code></pre>
+
+        <h3 id="columns">New columns: with</h3>
         <p>
           <code>with name = expression</code> adds a calculated column to a table and keeps every row, in the same order.
           Inside it, column names mean "this row's value". For several columns, separate them with commas
           (<code>with half = a / 2, double = a * 2</code>) or put each <code>with</code> on a line of its own below the
-          table; a later column can use the ones added before it. The same lines can sit at the end of a table's own rows,
-          after the last row: <code>with total = a + b</code>. Those columns are worked out, not typed, and <code>with</code> is the
-          only step that goes there.
+          statement; a later column can use the ones added before it.
         </p>
-
-        <pre data-snurra><code>expenses = table
+        <pre data-snurra data-result><code>expenses = table
   dept, amount
   Sales, 1200
   Ops, 400
@@ -415,14 +490,19 @@ shares = expenses
           see below.
         </p>
 
-        <h3 id="running">Running totals and totals per group</h3>
+        <h4>Calculated columns in a typed-in table</h4>
+        <p>
+          A <code>with</code> can sit at the end of a table's own rows, after the last row: <code>with total = a + b</code>. Those columns are worked out, not typed, and <code>with</code> is the only step that goes there.
+        </p>
+
+        <h4 id="running">Running totals and totals per group</h4>
         <p>
           Inside a <code>with</code>, the thing an aggregate adds up can say which rows it takes.
           <code>per category</code> keeps the rows of the same category as this row, and <code>running</code> keeps the
           rows up to this one, in the order of the table. They go after the value, <code>running</code> first, and a
           <code>where</code> goes last.
         </p>
-        <pre data-snurra><code>expenses = table
+        <pre data-snurra data-result><code>expenses = table
   category, amount
   rent, 12500
   food, 2300
@@ -438,14 +518,23 @@ left = expenses
           statement if the order matters.
         </p>
 
-        <h2 id="groups">Grouping: by</h2>
+        <h4 id="private">Private columns</h4>
+        <p>
+          A column whose name starts with <code>_</code> and a letter is a <strong>private</strong> step of the
+          calculation: <code>_num_done = count(...)</code>, then <code>progress = concat(_num_done, "/", _num_total)</code>.
+          The columns after it can read it, but it is not a column of the table, so tables made from it never carry it.
+          The editor still shows it (dimmed, under "Show hidden") so you can check the step. Use <code>@hidden</code>
+          instead for data that must stay in the table but out of sight.
+        </p>
+
+        <h3 id="groups">Grouping: by</h3>
         <p>
           <code>table by key</code> makes one row per distinct key. The <code>with</code> right after it says what each
           group gives, columns separated by commas; inside <code>sum</code>, <code>avg</code>, <code>min</code>,
           <code>max</code>, <code>count</code> and friends you see the group's source rows. A <code>with</code> after that
           works on the finished table, one row at a time.
         </p>
-        <pre data-snurra><code>expenses = table
+        <pre data-snurra data-result><code>expenses = table
   dept,  amount
   Sales, 1200
   Ops,   400
@@ -467,59 +556,116 @@ per_dept = expenses by dept
           <li>Groups match exactly, so <code>Sales</code> and <code>sales</code> are two groups. A blank key becomes a visible <code>(blank)</code> group.</li>
           <li>Using a column that has many values per group outside an aggregate is an error, with the fix in the message.</li>
         </ul>
-
-        <h3>Sorting and limiting</h3>
         <p>
-          <code>sort</code> and <code>limit</code> are steps at the end of a chain. <code>limit 3</code> keeps at most three rows: the first three, in whatever order the table has. Sort first and
-          you get a top list.
+          A <code>by</code> is a step like the others: the <code>with</code> right after it says what each group gives,
+          and the steps after that see the finished table, as in <code>fig = expenses by month = month_start(date)
+          with total = sum(amount) complete</code>.
         </p>
-        <pre data-snurra><code>utgifter = table
-  vem,  belopp
+
+        <h3 id="across">Pivot: across</h3>
+        <p>
+          <code>by a across b</code> groups like <code>by a, b</code>, then turns the values of <code>b</code> into
+          columns: one row per <code>a</code>, one column per <code>b</code>, as in a pivot table. The <code>with</code>
+          after it says what goes in each cell. It is a single expression <strong>without a name</strong>, since the
+          columns are named by the values of <code>b</code>.
+        </p>
+        <pre data-snurra data-result><code>expenses = table
+  person, category, amount
+  Anna, rent, 2500
+  Anna, food, 900
+  Erik, rent, 1000
+  Erik, travel, 450
+
+@chart bar
+spend = expenses by person across category
+  with sum(amount)
+
+filled = expenses by person across category
+  with sum(amount) otherwise 0</code></pre>
+        <ul>
+          <li>A combination that doesn't occur is a blank cell, not zero. <code>otherwise</code> after the <code>with</code> puts a value there instead.</li>
+          <li>There can be several keys before <code>across</code>, and exactly one after it.</li>
+          <li>The columns come from the data, so they are for reading and charting; don't count on later lines naming them.</li>
+          <li>Two values that differ only in case (<code>Food</code>, <code>food</code>) would give two columns with the same name, which is an error.</li>
+        </ul>
+
+        <h3 id="sort">Sorting and limiting</h3>
+        <p>
+          <code>sort</code> and <code>limit</code> come at the end of a chain, <code>sort</code> first, and either one can be left out. <code>limit 3</code> keeps at most three rows: the first three, in whatever order the table has. Sort first and you get a top list. No <code>by</code> is needed for either.
+        </p>
+        <pre data-snurra data-result><code>expenses = table
+  who,  amount
   Anna, 400
   Bo,   900
   Cleo, 150
   Dan,  700
 
-top_spenders = utgifter by vem
-  with total = sum(belopp)
+top_spenders = expenses by who
+  with total = sum(amount)
   sort total desc
   limit 3
 
-biggest = utgifter
-  with double = belopp * 2
-  sort belopp desc
+biggest = expenses
+  with double = amount * 2
+  sort amount desc
   limit 2</code></pre>
-        <ul>
-          <li>The result says "3 of 4 rows" so a reader can see that rows were left out. Anything calculated from it afterwards only sees the kept rows.</li>
-          <li>The number can be a name, so a reader can change how many to show: <code>limit shown</code>. It must be a whole number, 0 or more.</li>
-          <li>Rows that tie at the cut-off stay in the order they had, so the result never changes between runs.</li>
-          <li>After a <code>with</code>, the sort happens last: <code>row</code> and <code>prev</code> still follow the original order, and the sort can use any column.</li>
-          <li><code>limit</code> is only a keyword at the start of a line with no <code>=</code>, so it still works as a column name.</li>
-        </ul>
         <p>
-          When all you want is the top of a table, no <code>by</code> is needed:
-          <code>sort</code> and <code>limit</code> can end any table expression, on one line.
+          The same works directly on any table expression:
         </p>
-        <pre data-snurra><code>utgifter = table
-  vem,  belopp
+        <pre data-snurra data-result><code>expenses = table
+  who,  amount
   Anna, 400
   Bo,   900
   Cleo, 150
   Dan,  700
 
-top2 = utgifter sort belopp desc limit 2
-big = utgifter where belopp > 300 sort belopp, vem</code></pre>
+top2 = expenses sort amount desc limit 2
+big = expenses where amount > 300 sort amount, who</code></pre>
         <ul>
-          <li>They come last in the chain, <code>sort</code> first: only <code>keep</code> or <code>drop</code>, once, can follow them, not even a <code>where</code>. Either one can be left out.</li>
-          <li>The keys can be several, with <code>asc</code> or <code>desc</code>, and expressions over the columns, and so can the number.</li>
+          <li>Several sort keys are comma-separated, each with <code>asc</code> (the default) or <code>desc</code>. A key can be an expression over the columns.</li>
+          <li>The number can be a name, so a reader can change how many to show: <code>limit shown</code>. It can also be an expression, and must be a whole number, 0 or more.</li>
+          <li><code>limit 2 per dept</code> keeps the first two rows of each department instead. It does not reorder the rows.</li>
+          <li>The result says “3 of 4 rows” so a reader can see that rows were left out. Anything calculated from it afterwards only sees the kept rows.</li>
+          <li>Rows that tie at the cut-off stay in the order they had, so the result never changes between runs.</li>
+          <li>After a <code>with</code>, the sort happens last: <code>row</code> and <code>prev</code> still follow the original order, and the sort can use any column.</li>
+          <li>Only <code>keep</code> or <code>drop</code>, once, can follow <code>sort</code> and <code>limit</code>, not even a <code>where</code>.</li>
+          <li><code>limit</code> still works as a column name.</li>
         </ul>
 
-        <h2 id="series">Series</h2>
+        <h3 id="keep">Choosing columns: keep and drop</h3>
+        <p>
+          A table with many columns can be narrowed to the ones worth showing: <code>keep</code> names the columns to
+          keep, and <code>drop</code> names the ones to leave out (use one or the other, not both).
+          <code>keep</code> gives the columns in the order you write them, so it also reorders, and
+          <code>as</code> renames a column.
+        </p>
+        <pre data-snurra data-result><code>wide = table
+  dept,  limit, owner, phone,    level
+  Sales, 50000, Anna,  555-0101, 2
+  Ops,   30000, Bo,    555-0102, 3
+
+overview = wide keep dept, limit
+no_contact = wide drop owner, phone
+renamed = wide keep dept as team, limit as cap</code></pre>
+        <p>
+          <code>keep</code> and <code>drop</code> go in a chain after <code>where</code> and <code>with</code>. Before
+          <code>sort</code> and <code>limit</code> the sort sees only the columns that are left:
+          <code>top = wide keep dept, limit sort limit desc limit 1</code>. After them, once, they only choose what is
+          shown, so a column that was needed for the order can go:
+          <code>top = wide sort limit desc limit 1 keep dept</code>.
+        </p>
+
+        <h3 id="complete">Filling gaps: complete</h3>
+        <p>
+          <code>complete</code> gives a table a row for every step of its first column, from the smallest value to the largest: <code>daily = sales complete</code>. That column holds dates, months or whole numbers, each only once. Use <code>keep</code> to put another column first. The new rows are blank in the other columns. The first column is also the x axis of a chart, so a chart of the result has an even x axis.
+        </p>
+
+        <h3 id="series">Series</h3>
         <p>
           When each row builds on the one before (savings, loans, schedules) use a series: a counter and a range with
           <code>..</code>, then its columns in a <code>with</code> like any table's.
         </p>
-        <pre data-snurra><code>start = 10_000
+        <pre data-snurra data-result><code>start = 10_000
 rate = 5%
 deposit = 1_000
 
@@ -540,88 +686,206 @@ final = last(growth.balance)</code></pre>
           Series have at most 10,000 rows, and the result is an ordinary table.
         </p>
 
-        <h2 id="paste">Pasting data</h2>
+        <h2 id="presentation">3. Presentation</h2>
+
+        <h3 id="hints">Hints</h3>
         <p>
-          Paste a table copied from Excel, Google Sheets or a bank export onto an empty line, and it becomes a
-          <code>data = table</code> in the document's own spelling. Numbers like <code>33 333,33</code> or
-          <code>1.234,56</code> become <code>33333.33</code> and <code>1234.56</code>; dates like
-          <code>31.12.2024</code> become <code>2024-12-31</code>. Pasting below a table's last row adds rows to it.
+          A <strong>hint</strong> is a word starting with <code>@</code> that says how a line is shown or edited. It never
+          changes what the line means: remove every hint and the values are the same.
         </p>
+        <table>
+          <tr><th>Hint</th><th>What it does</th></tr>
+          <tr><td><code>@hidden</code></td><td><a href="#hidden">Keeps a line from the reader</a></td></tr>
+          <tr><td><code>@key</code></td><td><a href="#key">Shows a result first</a></td></tr>
+          <tr><td><code>@note</code></td><td><a href="#notes">Adds a sentence for the reader</a></td></tr>
+          <tr><td><code>@options</code></td><td><a href="#options">Offers values to pick from</a></td></tr>
+          <tr><td><code>@picker</code></td><td><a href="#picker">Shows an input's choices among the results</a></td></tr>
+          <tr><td><code>@filter</code></td><td><a href="#filtering">Buttons that narrow a table by a column</a></td></tr>
+          <tr><td><code>@chart</code></td><td><a href="#charts">Draws a table as a chart</a></td></tr>
+          <tr><td><code>@sticky</code></td><td><a href="#blocks">Keeps a table's first column in view when scrolled sideways</a></td></tr>
+          <tr><td><code>@divide</code></td><td><a href="#blocks">Draws a rule where a column changes</a></td></tr>
+          <tr><td><code>@subtotal</code></td><td><a href="#blocks">Adds up each divided block</a></td></tr>
+          <tr><td><code>@total</code></td><td><a href="#blocks">Puts a footer under a table</a></td></tr>
+          <tr><td><code>@default</code></td><td><a href="#defaults">Fills in cells of a new row</a></td></tr>
+        </table>
         <p>
-          snurra never guesses silently. If a value is ambiguous (<code>1,234</code>, or <code>03/04/2024</code>) and the
-          rest of the column can't settle it, the whole column is pasted as text, and a comment above the table says why.
-          Summing a text column is an error, so nothing goes wrong unnoticed.
+          Put a hint on a line of its own directly above the statement, one hint per line. Only comment lines may come
+          between them and the statement. A hint may also go at the end of the statement's last line, before any comment,
+          except <code>@default</code>, which only goes above.
+        </p>
+        <pre data-snurra data-result><code>expenses = table
+  dept, amount
+  Sales, 1200
+  Ops, 800
+
+@chart bar
+@note What each department has spent
+per_dept = expenses by dept
+  with total = sum(amount)</code></pre>
+        <p>
+          <code>@sheet</code> also starts with <code>@</code> but is not a hint: it is a directive on a line of its own that
+          splits the document into <a href="#sheets">sheets</a>.
         </p>
 
-        <h2 id="hidden">Hiding lines</h2>
+        <h3 id="hidden">Hiding lines</h3>
         <p>
-          Put <code>@hidden</code> at the end of a line, before any comment, to keep it out of what the reader sees.
+          Put <code>@hidden</code> above a line to keep it out of what the reader sees.
           Hidden inputs become constants the reader can't change; hidden calculations are left out of the results.
         </p>
-        <pre data-snurra><code>price = 100
-moms = 25%                       @hidden
-brutto = price * (1 + moms)      @hidden  # shown to the author only
-total = brutto * 2</code></pre>
+        <pre data-snurra data-result><code>price = 100
+
+@hidden
+vat = 25%
+
+@hidden
+gross = price * (1 + vat)      # shown to the author only
+
+total = gross * 2</code></pre>
         <p>
-          A hint never changes what a line means. An error is never hidden. The editor shows hidden values dimmed behind
-          a "Show N hidden" switch, and a reader is told that something is hidden.
+          To hide a computed column, put it at the end of that column's line instead. An error is never hidden. The editor shows hidden
+          values dimmed behind a "Show N hidden" switch, and a reader is told that something is hidden.
         </p>
 
-        <h2 id="notes">Notes for the reader</h2>
+        <h3 id="key">Key results</h3>
+        <p>
+          A calculation reads from the top down, so its answer tends to end up last. <code>@key</code> shows a result first,
+          above the others, wherever its line is. With sheets, each sheet puts its own key results first.
+        </p>
+        <pre data-snurra data-result><code>price = 400_000
+years = 5
+yearly = price / years
+
+@key
+monthly = yearly / 12</code></pre>
+        <p>
+          It goes on a named, calculated value or table, not on an input, and can't be combined with <code>@hidden</code>.
+        </p>
+
+        <h3 id="notes">Notes for the reader</h3>
         <p>
           <code>@note</code> adds a sentence of free text that the reader sees with a line: under an input, beside a
-          result, and under the name of a table. It goes at the end of a statement or, for a longer text, on a line of its own
-          directly above it. The text is the rest of the line up to a <code>#</code> comment, so it needs no quotes.
+          result, and under the name of a table. It goes on a line of its own above the statement.
+          The text is the rest of the line up to a <code>#</code> comment, so it needs no quotes.
         </p>
-        <pre data-snurra><code>@note What one unit costs, before VAT
+        <pre data-snurra data-result><code>@note What one unit costs, before VAT
 price = 100
 
-total = price * 1.25   @note The price with VAT</code></pre>
+@note The price with VAT
+total = price * 1.25</code></pre>
         <p>
-          Put the text in quotes if it has a <code>#</code> or an <code>@</code> in it, or if another hint follows it:
-          <code>@note "Costs # extra"  @hidden</code>. A note goes on a whole statement, not on a column of a block, and a
+          Put the text in quotes if it has a <code>#</code> or an <code>@</code> in it:
+          <code>@note "Costs # extra"</code>. A note goes on a whole statement, not on a column of a block, and a
           <code>@hidden</code> line shows no note.
         </p>
 
-        <h2 id="options">Offering choices</h2>
+        <h3 id="options">Offering choices</h3>
         <p>
-          Put <code>@options</code> and some more values at the end of an input to let the reader try them with one
+          Put <code>@options</code> and some more values above an input to let the reader try them with one
           click. The values are shown as buttons instead of a field, and clicking one rewrites the value in the line.
         </p>
-        <pre data-snurra><code>interest = 3%          @options 2%, 4%
-price = 4_000_000      @options 5_000_000
+        <pre data-snurra data-result><code>@options 2%, 4%
+interest = 3%
+
+@options 5_000_000
+price = 4_000_000
+
 cost = price * interest</code></pre>
         <p>
           The value on the line is one of the choices, so the options don't repeat it. The buttons are in order: numbers
           by size, dates and durations by time, true before false, and text alphabetically (capitals don't matter). Picking
           a button swaps it with the value on the line, so the list is always the other values. The options are plain values of the
-          same kind as the input, and the hint only goes on an input that is a single value (not a table). The
-          buttons are in the Inputs panel; Results view shows only the answers, so it has none.
+          same kind as the input. The buttons are in the Inputs panel, unless the input has <a href="#picker"><code>@picker</code></a>.
         </p>
-
-        <h2 id="charts">Charts</h2>
+        <h4 id="picker">Choices among the results</h4>
         <p>
-          Put <code>@chart line</code> or <code>@chart bar</code> on a line that makes a table, and the table is drawn as a
+          Some inputs don't describe anything: they choose what you are looking at. <code>@picker</code> moves such an
+          input's buttons from the Inputs panel to the results, at its place in the document, and they are shown in every
+          view. It works on an input with <code>@options</code> or a true/false input.
+        </p>
+        <pre data-snurra data-result><code>cars = table
+  model, price
+  Golf, 350_000
+  Polestar, 480_000
+
+@options cars.model
+@picker
+car = "Golf"
+price = lookup cars.price where cars.model = car</code></pre>
+
+        <h4>Choices from a table</h4>
+        <p>
+          <code>@options table.column</code> offers the values of a column of a table defined above, so the buttons follow
+          the table. If the input's value is no longer in the column, the input says so.
+        </p>
+        <p>
+          On a typed-in table, <code>@options column table.column</code> says which values one of its columns is meant to
+          hold. The grid offers them in the cell's ▾ list and marks cells holding something else. Use one hint for each
+          column.
+        </p>
+        <pre data-snurra data-result><code>cars = table
+  model, price
+  Golf, 350_000
+  Polestar, 480_000
+
+@options cars.model
+car = "Golf"
+price = lookup cars.price where cars.model = car
+
+@options model cars.model
+orders = table
+  model, qty
+  Golf, 2
+  Polestar, 1</code></pre>
+
+        <h3 id="filtering">Narrowing a table: @filter</h3>
+        <p>
+          <code>@filter</code> and a column name put buttons on a calculated table, one for each value in the column and
+          "All". The rows, the totals and the chart follow the choice. It only changes what you see: other lines that use
+          the table still see every row, and the choice is not saved or shared. To calculate with a choice, use an input
+          with <a href="#options">options</a> instead.
+        </p>
+        <pre data-snurra data-result><code>tasks = table
+  task, owner, hours
+  Wireframes, Anna, 4
+  Data model, Erik, 6
+  Login, Anna, 2
+
+@total hours
+@filter owner
+by_size = tasks sort hours desc</code></pre>
+        <ul>
+          <li>It names one column of the table, and a table takes one filter.</li>
+          <li><code>@total</code>, <code>@subtotal</code> and <code>@divide</code> follow the choice too. A row with a blank in the column shows under "All" only.</li>
+          <li>It goes on a calculated table. To filter a typed-in one, make a table from it: <code>payments = expenses sort date</code> with <code>@filter person</code> above it.</li>
+        </ul>
+
+        <h3 id="charts">Charts</h3>
+        <p>
+          Put <code>@chart line</code> or <code>@chart bar</code> above a line that makes a table, and the table is drawn as a
           chart above its grid. The first column is the x axis; every other column of numbers is a line or a set of bars.
         </p>
-        <pre data-snurra><code>start = 10_000
+        <pre data-snurra data-result><code>start = 10_000
 rate = 5%
 deposit = 1_000
 
+@chart line
 growth = year 0..30
-  with balance = if(row = 1, start, prev * (1 + rate) + deposit)  @chart line</code></pre>
+  with deposited = start + deposit * (row - 1),
+       balance = if(row = 1, start, prev * (1 + rate) + deposit)</code></pre>
         <p>
-          <code>@chart bar</code> suits categories, such as the groups of a <code>by</code>. The hint goes at the end of
-          the last line of the statement that makes the table.
+          <code>@chart bar</code> suits categories, such as the groups of a <code>by</code>. The hint goes above the
+          statement that makes the table.
         </p>
-        <pre data-snurra><code>expenses = table
+        <pre data-snurra data-result><code>expenses = table
   dept, amount
   Sales, 1200
   Ops, 800
   Sales, 300
 
+@chart bar
 per_dept = expenses by dept
-  with total = sum(amount)  @chart bar</code></pre>
+  with total = sum(amount),
+       largest = max(amount)</code></pre>
         <p>
           There are no chart settings. The axis always starts at zero, a blank cell is a gap and never a zero, and a column
           marked <code>@hidden</code> is left out. Columns on very different scales share one axis, so hide the small one or
@@ -634,7 +898,94 @@ per_dept = expenses by dept
           closed, with its size shown; click its arrow to see every number, and your choice is remembered.
         </p>
 
-        <h2 id="sheets">Sheets</h2>
+        <h3 id="blocks">Long and wide tables</h3>
+        <p>These hints make a long table easier to read. <code>@divide</code>, <code>@subtotal</code> and <code>@total</code> take column names, separated by commas.</p>
+        <ul>
+          <li><code>@divide month</code> draws a thin rule wherever <code>month</code> differs from the row above. The table is not reordered, so sort it first.</li>
+          <li><code>@subtotal amount</code> adds a row of sums at the end of each divided block. It needs <code>@divide</code>.</li>
+          <li><code>@total amount</code> puts a footer under the whole table.</li>
+        </ul>
+        <pre data-snurra data-result><code>sales = table
+  month, region, amount
+  2026-08-01, north, 10
+  2026-08-01, south, 20
+  2026-09-01, north, 30
+
+@divide month
+@subtotal amount
+@total amount
+by_month = sales sort month</code></pre>
+        <ul>
+          <li>A column is added up unless you name another aggregate after a colon: <code>@total amount, rate:avg</code>. The choices are <code>sum</code>, <code>avg</code>, <code>min</code>, <code>max</code>, <code>median</code> and <code>count</code>.</li>
+          <li>They cover the rows of the table, after <code>where</code> and <code>limit</code>, and with <a href="#filtering"><code>@filter</code></a> the rows chosen.</li>
+          <li>The extra rows are only drawn: no calculation, chart or copied range includes them.</li>
+          <li><code>@total</code> and <code>@subtotal</code> go on a calculated table, not on a typed-in one. <code>@divide</code> works on both.</li>
+          <li><code>@sticky</code> keeps the first column in view while a wide table is scrolled sideways. It works on both kinds too, and changes nothing but the view.</li>
+        </ul>
+
+        <p>
+          A long table in the results starts with its first 10 rows (50 once you have opened it), and buttons below show
+          more or all of them. Nothing is left out unless at least 6 rows would be. The <code>@total</code> footer appears
+          with the last row, and is always for the whole table (or the rows <code>@filter</code> has chosen).
+        </p>
+
+        <h3 id="colours">Colouring rows and cells</h3>
+        <p>
+          A column named <code>__color</code> (two underscores) tints its row: <code>"good"</code> is green,
+          <code>"warn"</code> amber and <code>"bad"</code> red, while <code>"ok"</code> or blank leaves it plain.
+        </p>
+        <pre data-snurra data-result><code>today = 2026-11-07
+
+invoices = table
+  client, due,        amount, paid
+  Acme,   2026-10-01, 100,    true
+  Bolt,   2026-11-01, 250,    false
+  Cleo,   2026-11-10, 80,     false
+
+flagged = invoices
+  with __color = if(paid, "good", due &lt; today, "bad", due - today &lt; 7, "warn", "ok")</code></pre>
+        <p>
+          <code>__color_</code> followed by a column name, such as <code>__color_due</code>, colours only that column's
+          cell. A row can have both, and the cell's colour then wins over the row's.
+        </p>
+        <pre data-snurra data-result><code>today = 2026-11-07
+
+invoices = table
+  client, due,        amount, paid
+  Acme,   2026-10-01, 100,    true
+  Bolt,   2026-11-01, 250,    false
+  Cleo,   2026-11-10, 80,     false
+
+flagged = invoices
+  with __color_due = if(paid, "ok", due &lt; today, "bad", due - today &lt; 7, "warn", "ok")</code></pre>
+        <p>
+          Either way it is an ordinary column that is hidden from the reader, not a hint: <code>where __color = "bad"</code> can
+          filter on it and <code>drop __color</code> removes it. A <code>by</code> makes a new table without it. Any
+          other value, or a misspelled column name, is an error. Don't let the colour be the only sign of something that
+          matters; keep a column that says it too.
+        </p>
+
+        <h3 id="defaults">Defaults for new rows</h3>
+        <p>
+          <code>@default column value</code>, on a line of its own above a typed-in table, says what a new row gets in a
+          column. Give one line for each column.
+        </p>
+        <pre data-snurra><code>today = 2026-11-12
+
+@default id next
+@default added today
+@default flagged false
+items = table
+  id, name, added, flagged
+  1, chair, 2026-11-01, true</code></pre>
+        <ul>
+          <li><code>next</code> counts up: 1 in an empty table, otherwise the last value plus 1.</li>
+          <li>The value can also be an expression using <code>today</code>, <code>row</code> and <code>prev</code>, such as <code>today + 30</code> or <code>prev + 1 month</code>.</li>
+          <li>A default only applies when a row is made: by the grid, or by pressing Enter at the end of a row in the code (or Cmd/Ctrl+Enter anywhere on it). It is written into the row as a plain value, and a blank cell stays blank. For a fallback in a calculation, use <code>replace_blank</code>.</li>
+          <li>In the code, press Enter again on a new row you have typed nothing in to remove it and leave the table.</li>
+        </ul>
+
+        <h3 id="sheets">Sheets</h3>
         <p>
           A long document can be split into sheets. Put <code>@sheet</code> on a line of its own, with a name if you like,
           and everything below it, up to the next <code>@sheet</code>, belongs to that sheet:
@@ -646,32 +997,68 @@ rent = 1500
 @sheet Summary
 left = income - rent</code></pre>
         <p>
-          With two sheets or more, the inputs and results show a tab for each, and only the open sheet's lines. The code
-          still shows everything. Sheets don't separate names: <code>income</code> can be used on any sheet, so a summary
+          With two sheets or more, the inputs and results show a tab for each, and only the open sheet's lines. If the
+          open sheet has no inputs, or no results, that panel shows another sheet's and says which. The code still shows
+          everything. Sheets don't separate names: <code>income</code> can be used on any sheet, so a summary
           sheet can pull from the others. Lines before the first <code>@sheet</code> form a sheet of their own, an
           unnamed sheet is called "Sheet 2" and so on, and repeating a name carries on that sheet. A problem on any sheet
           shows in the problems badge at the top, and clicking it opens the sheet it is on.
         </p>
 
-        <h2 id="errors">Errors</h2>
+        <h2 id="app">4. The app</h2>
+
+        <h3 id="views">Views</h3>
         <p>
-          A mistake on one line is shown on that line, in plain language, and never stops the rest of the document. Lines
-          that depend on a broken line show the same problem, so a wrong number is never shown quietly. While you type,
-          new errors are held back for a moment so half-written lines don't flash red.
+          The buttons in the header choose what is on the page. All of them show the same document.
+        </p>
+        <table>
+          <tr><th>View</th><th>Shows</th><th>For</th></tr>
+          <tr><td><strong>Code &amp; results</strong></td><td>The editor, each result beside its line, and the Results panel</td><td>Writing a document</td></tr>
+          <tr><td><strong>Inputs &amp; results</strong></td><td>The Inputs and Results panels, without the code</td><td>Someone who just wants to use it</td></tr>
+          <tr><td><strong>Results</strong></td><td>Only the results, with no code and no inputs (except <a href="#picker">pickers</a>)</td><td>Someone who only cares about the answers</td></tr>
+        </table>
+
+        <h3 id="inputs">The Inputs panel</h3>
+        <ul>
+          <li>Writing <code>name = number</code>, or any other plain value, adds a field to the Inputs panel.</li>
+          <li>A typed-in table is a grid. Tab and Enter move between cells, and typing in the empty last row adds a row.</li>
+          <li>A grid marks a cell red when it is text in a column where at least two other cells are all numbers, or all dates: that one cell makes the column text.</li>
+        </ul>
+
+        <h3 id="help">Writing and getting help</h3>
+        <ul>
+          <li>Your document is saved in your browser as you type.</li>
+          <li>Autocomplete offers your names and the functions, and a table's columns after <code>table.</code>.</li>
+          <li>Line numbers are hidden, since an error is marked in red and the problem list takes you to it. Turn them on under <strong>Settings</strong> in the header.</li>
+          <li>Try <strong>Help → Examples</strong> to open a ready-made document. Choosing one replaces what you have, and undo (Ctrl or Cmd+Z) brings it back.</li>
+        </ul>
+
+        <h3 id="paste">Pasting data</h3>
+        <p>
+          Paste a table copied from Excel, Google Sheets or a bank export onto an empty line, and it becomes a
+          <code>data = table</code> in the document's own spelling. Numbers like <code>33 333,33</code> or
+          <code>1.234,56</code> become <code>33333.33</code> and <code>1234.56</code>; dates like
+          <code>31.12.2024</code> become <code>2024-12-31</code>. Pasting below a table's last row adds rows to it.
         </p>
         <p>
-          Documents always finish: there are no loops or recursion beyond the bounded series, and nothing in a document
-          is ever run as code.
+          snurra never guesses silently. If a value is ambiguous (<code>1,234</code>, or <code>03/04/2024</code>) and the
+          rest of the column can't settle it, the whole column is pasted as text, and a comment above the table says why.
+          Summing a text column is an error, so nothing goes wrong unnoticed.
         </p>
 
-        <h2 id="views">The editor</h2>
+        <h3 id="share">Sharing</h3>
+        <p>
+          The <strong>Share</strong> button in the header copies a link that holds the whole document, and opens it in the
+          view and sheet you are looking at. Switch to <strong>Inputs &amp; results</strong> first to hand someone just
+          the numbers to play with.
+        </p>
         <ul>
-          <li><strong>Code</strong> shows the editor alone, with results beside each line, and calculated tables drawn as grids under their statements. <strong>Code &amp; results</strong> adds the Inputs and Results panels. <strong>Inputs &amp; results</strong> hides the code and leaves only the inputs and results: that's the view for someone who just wants to use the document. <strong>Results</strong> shows only the results, with no code and no inputs, for someone who only cares about the answers.</li>
-          <li>Writing <code>name = number</code> adds a field to the Inputs panel. Hovering a field or its line links the two.</li>
-          <li>Your document is saved in your browser as you type.</li>
-          <li>The <strong>Tutorial</strong> item in the Help menu opens a list of chapters; pick one to start. It teaches the language in five short chapters, each in a document of its own. A bubble gives you something to do; when you have done it, press <strong>Next step</strong>: the lines so far lock and the next task appears below. A chapter ends by inviting you to the next, which starts afresh (some start with a few lines already written). Your own document comes back when you leave.</li>
-          <li>Autocomplete offers your names and the functions, and a table's columns after <code>table.</code>.</li>
+          <li>The link is a copy: later edits don't change it, so share again.</li>
+          <li>Anyone with the link has the whole document, <code>@hidden</code> lines included.</li>
+          <li>Opening a link asks before it replaces a document of your own.</li>
+          <li>A very long document doesn't fit in a link, and the button is then disabled.</li>
         </ul>
+
       </article>
     </div>
   </body>
