@@ -13,14 +13,15 @@
         location.replace(url.href);
       }
     </script>
-    <script type="module" crossorigin src="./assets/main-CEpvzCKi.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/gridTable-DVOeRVM9.js">
-    <link rel="stylesheet" crossorigin href="./assets/main-CKprvAAI.css">
+    <script type="module" crossorigin src="./assets/main-CeV3JjmY.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/gridTable-Dem2AL36.js">
+    <link rel="stylesheet" crossorigin href="./assets/main-De64AlvB.css">
   </head>
   <body>
     <header>
       <h1>snurra</h1>
       <div class="header-actions">
+        <span id="progress" role="status"></span>
         <button type="button" id="problems-badge" hidden></button>
         <div class="views" role="group" aria-label="View">
           <button type="button" data-view="code-results" title="Code, with the results beside it">Code &amp; results</button>
@@ -44,24 +45,41 @@
         </div>
       </div>
     </header>
+    <div id="welcome">
+      <p>snurra is a calculator you write as a document: values, tables and formulas in plain text, with the results beside them.</p>
+      <!-- A test evaluates these lines and compares the results written here. -->
+      <div class="welcome-sample" aria-label="A small document and its results">
+        <div><code>trip = <b>table</b></code><output></output></div>
+        <div><code>  item,  cost</code><output></output></div>
+        <div><code>  hotel, 2400</code><output></output></div>
+        <div><code>  train, 900</code><output></output></div>
+        <div><code>total = sum(trip.cost)</code><output>3 300</output></div>
+        <div><code>per_person = total / 3</code><output>1 100</output></div>
+      </div>
+      <section>
+        <button type="button" class="welcome-primary" id="welcome-new">Start a new document</button>
+      </section>
+      <section aria-labelledby="welcome-showcases-heading">
+        <h2 id="welcome-showcases-heading">Open a showcase</h2>
+        <div id="welcome-showcases"></div>
+      </section>
+      <section>
+        <a href="docs.html">Read the documentation</a>: how the language and the app work.
+      </section>
+    </div>
     <main data-view="code-results">
       <section id="editor" aria-label="Document"></section>
       <aside>
         <div id="sheet-tabs" role="tablist" aria-label="Sheets" hidden></div>
         <div class="pane" id="pane-inputs">
           <section aria-label="Inputs">
-            <p class="hint" id="inputs-hint">Inputs are lines that are just a value, like price = 100, rate = 5%, city = "Oslo", due = 2024-03-01 or a table. Each one gets a field here that anyone can change without touching the code.</p>
-            <label class="hidden-toggle" id="hidden-toggle-inputs" hidden>
-              <input type="checkbox" id="show-hidden-inputs" />
-              <span id="hidden-count-inputs"></span>
-            </label>
+            <p class="hint" id="inputs-hint">This document has no inputs to show.</p>
             <p class="borrowed" id="inputs-from" hidden></p>
             <div id="inputs"></div>
           </section>
         </div>
         <div class="pane" id="pane-outputs">
           <section aria-label="Results">
-            <div id="keys"></div>
             <label class="hidden-toggle" id="hidden-toggle-results" hidden>
               <input type="checkbox" id="show-hidden-results" />
               <span id="hidden-count-results"></span>
@@ -81,6 +99,8 @@
       // and no line numbers, then jump to the saved ones. Mirrors what main.ts does (see setViewMode and setLineNumbers).
       (function () {
         try {
+          // A first visit shows the welcome screen (see main.ts), unless the link holds a document.
+          if (localStorage.getItem("snurra:doc") === null && localStorage.getItem("snurra:visited") === null && !/^\?[dz]=/.test(location.search)) document.body.classList.add("welcoming");
           var modes = ["code-results", "inputs-results", "output"];
           var legacy = { split: "code-results", code: "code-results", calculator: "inputs-results", results: "inputs-results" };
           var fromHash = /^#view=([a-z-]+)(?:&sheet=.*)?$/.exec(location.hash);

@@ -97,13 +97,12 @@
       .demo .grid th { position: static; }
       .demo .grid .scroll { overflow-x: auto; }
       .demo .grid .sticky-first th:first-child { position: sticky; }
-      .demo-keys:has(+ div:not(:empty)) { padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
       .demo-name { font-weight: 700; margin-top: 6px; }
       .lead { font-size: 16px; color: var(--muted); }
     </style>
-    <script type="module" crossorigin src="./assets/docs-DH3B_hEo.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/gridTable-DVOeRVM9.js">
-    <link rel="stylesheet" crossorigin href="./assets/docs-BgMn87kf.css">
+    <script type="module" crossorigin src="./assets/docs-CxzvZbWQ.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/gridTable-Dem2AL36.js">
+    <link rel="stylesheet" crossorigin href="./assets/docs-B2TeAI39.css">
   </head>
   <body>
     <header>
@@ -119,8 +118,10 @@
           <li><a href="#math">Operators and functions</a></li>
           <li><a href="#logic">Conditions</a></li>
           <li><a href="#dates">Dates</a></li>
+          <li><a href="#currencies">Other currencies</a></li>
           <li><a href="#errors">Errors</a></li>
           <li><a href="#verify">Checks: verify</a></li>
+          <li><a href="#given">What if: given</a></li>
         </ul>
         <p><a href="#tables">2. Tables</a></p>
         <ul>
@@ -130,6 +131,10 @@
           <li><a href="#columns">New columns: with</a></li>
           <li><a href="#groups">Grouping: by</a></li>
           <li><a href="#across">Pivot: across</a></li>
+          <li><a href="#down">Columns as rows: down</a></li>
+          <li><a href="#cross">Every combination: cross</a></li>
+          <li><a href="#append">Rows after rows: append</a></li>
+          <li><a href="#rank">Numbering rows: rank</a></li>
           <li><a href="#sort">Sorting and limiting</a></li>
           <li><a href="#keep">keep and drop</a></li>
           <li><a href="#complete">complete</a></li>
@@ -139,7 +144,6 @@
         <ul>
           <li><a href="#hints">Hints</a></li>
           <li><a href="#hidden">Hiding lines</a></li>
-          <li><a href="#key">Key results</a></li>
           <li><a href="#notes">Notes for the reader</a></li>
           <li><a href="#options">Offering choices</a></li>
           <li><a href="#filtering">Narrowing a table</a></li>
@@ -203,7 +207,8 @@ mortgage = (loan * amortization + loan * interest) / 12   # per month</code></pr
         </table>
         <p>
           Arithmetic is exact decimal arithmetic, never floating point, so <code>0.1 + 0.2</code> is <code>0.3</code>.
-          Results show up to two decimals. A document means the same on every computer, in every locale.
+          Results show up to two decimals, and a column of percents is shown as percents, a plain <code>0</code> in it
+          included. A document means the same on every computer, in every locale.
         </p>
         <p>
           There is no scientific notation (<code>1.3e8</code>) and no suffix like <code>3M</code>; write
@@ -214,9 +219,18 @@ mortgage = (loan * amortization + loan * interest) / 12   # per month</code></pr
         <ul>
           <li>Letters (including å, ä, ö), digits and <code>_</code>. No spaces, and no starting with a digit.</li>
           <li>Case does not matter: <code>Loan</code> and <code>loan</code> are the same name. The first spelling is the one shown.</li>
-          <li>A name can only be used on lines <em>below</em> where it is defined. Using it earlier tells you which line to move.</li>
-          <li>Each name can be defined once. Words that mean something in the language (<code>where</code>, <code>by</code>, <code>table</code>, <code>sort</code>, <code>with</code>, <code>row</code>, <code>prev</code>, function names, …) can't be names.</li>
+          <li>Lines can stand in any order: a name can be used above or below the line that defines it. Write them in the order the reader should see them, with the answer first if you like. Lines that need each other in a loop are an error that names the loop.</li>
+          <li>Each name can be defined once. The words <code>and</code>, <code>or</code>, <code>not</code>, <code>true</code>, <code>false</code>, <code>inf</code>, <code>pi</code>, <code>where</code>, <code>by</code>, <code>with</code>, <code>table</code>, <code>lookup</code>, <code>otherwise</code>, <code>sort</code>, <code>prev</code>, <code>row</code>, <code>of</code> and <code>global</code> can't be names. A function's name can: <code>floor</code> is your value, <code>floor(x)</code> the function.</li>
+          <li>A column can have the same name as a line. A bare name that could be either is an error: write <code>table.column</code> for the column, or <code>global.name</code> for the line.</li>
         </ul>
+        <pre data-snurra data-result><code>vat = 25%
+
+bills = table
+  item,  price, vat
+  Chair, 500,   6%
+
+charged = bills with tax = price * bills.vat
+usual = bills with tax = price * global.vat</code></pre>
 
         <h3 id="math">Operators and functions</h3>
         <p>
@@ -233,6 +247,7 @@ mortgage = (loan * amortization + loan * interest) / 12   # per month</code></pr
           <tr><td><code>round(x)</code>, <code>round(x, n)</code></td><td>Rounds half away from zero, optionally to <code>n</code> decimals</td></tr>
           <tr><td><code>mod(m, n)</code></td><td>The remainder of <code>m</code> divided by <code>n</code>; it has the sign of <code>n</code>, so <code>mod(-1, 7)</code> is 6</td></tr>
           <tr><td><code>if(cond, a, b)</code></td><td><code>a</code> if the condition holds, otherwise <code>b</code>. With more cases: <code>if(cond1, a, cond2, b, otherwise)</code>, the first one that holds</td></tr>
+          <tr><td><code>is_blank(x)</code></td><td>True where <code>x</code> is blank, which a comparison can't tell you: <code>x = ""</code> asks for empty text, and comparing with a blank gives a blank</td></tr>
           <tr><td><code>replace_blank(x, y)</code></td><td><code>x</code>, or <code>y</code> where <code>x</code> is blank (not for <code>0</code> or an error). Use it before adding up a column that <code>complete</code> left blanks in</td></tr>
           <tr><td><code>percent(x)</code></td><td>The same number, marked as a percent: <code>percent(paid / total)</code> shows 0.375 as <code>37.5%</code>. It does not multiply by 100</td></tr>
         </table>
@@ -328,7 +343,7 @@ shipping = if(
 
         <h3 id="dates">Dates</h3>
         <p>
-          A date is written <code>2024-03-01</code>. There is no <code>today()</code> function. The name <code>today</code> is the reader's current date unless the document defines it: a line such as <code>today = 2024-03-15</code> pins it, so that the document gives the same answers on any day. Like any name, a <code>today</code> line of your own goes above the lines that use it.
+          A date is written <code>2024-03-01</code>. There is no <code>today()</code> function. The name <code>today</code> is the reader's current date unless the document defines it: a line such as <code>today = 2024-03-15</code> pins it, so that the document gives the same answers on any day.
         </p>
         <pre data-snurra><code>today = 2024-03-15
 invoice_date = 2024-02-20
@@ -344,6 +359,24 @@ quarter = quarter_of(due)</code></pre>
           <li><code>weekday_of(d)</code> is shown as a day name (Mon, Tue, …) but is still the number 1 to 7. Adding or subtracting whole days keeps it a weekday while it stays between 1 and 7: Friday + 1 is Saturday, but Sunday + 1 is a plain 8. Multiplying and dividing give plain numbers.</li>
           <li>A date never equals text: <code>d = "2024-01-01"</code> is an error. Write it without quotes.</li>
           <li>Impossible dates (<code>2023-02-29</code>) are errors, never rolled over to the next month. <code>2024 - 03 - 01</code> with spaces is subtraction.</li>
+        </ul>
+
+        <h3 id="currencies">Other currencies</h3>
+        <p>
+          <code>from_currency(amount, currency, date)</code> gives an amount in the document's own currency, at the rate
+          of that date. The rates are part of the document, in a table that starts <code>rates in</code> and the
+          currency.
+        </p>
+        <pre data-snurra data-result><code>laptop = from_currency(1200, "USD", 2026-03-06)
+
+rates in SEK from ecb
+  date,       currency, rate,    published
+  2026-03-06, USD,      10.8013, 2026-03-06</code></pre>
+        <ul>
+          <li>Currencies are their three-letter codes. Amounts are plain numbers, so nothing stops you from adding up two currencies by mistake.</li>
+          <li>With <code>from ecb</code> the app fetches missing rates of the European Central Bank (through frankfurter.dev, which is told the currencies and dates) and adds them as rows. It only does so after you change the document, never on opening it.</li>
+          <li>When you leave out the date while typing, press Enter to have the date of the latest rate written in.</li>
+          <li>A rate you type yourself has nothing under <code>published</code>. A missing rate is an error: the rate of another day is never used instead.</li>
         </ul>
 
         <h3 id="errors">Errors</h3>
@@ -371,6 +404,43 @@ verify(anna + bo = 100%)</code></pre>
           so a failed check breaks nothing else, and it can't be part of another expression. For a tolerance, write it
           into the condition: <code>verify(abs(a - b) &lt; 0.01)</code>.
         </p>
+
+        <h3 id="given">What if: given</h3>
+        <p>
+          <code>given</code> works out a result as it would be if an input had another value. The document stays as it
+          is: only that line sees the other value, and everything the result depends on is calculated again for it.
+        </p>
+        <pre data-snurra data-result><code>loan = 2_000_000
+rate = 3%
+monthly = 8_000
+
+schedule = year 1..10
+  with opening = if(row = 1, loan, prev.balance),
+       interest = opening * rate,
+       balance = opening + interest - monthly * 12
+
+total_interest = sum(schedule.interest)
+debt_left = last(schedule.balance)
+
+at_5 = total_interest given rate = 5%
+
+cases = table
+  name,        r,  m
+  as today,    3%, 8000
+  higher rate, 5%, 8000
+  pay more,    3%, 12000
+
+compared = cases
+  with total_interest, debt_left
+  given rate = r
+  given monthly = m</code></pre>
+        <ul>
+          <li>The input is a line of its own with a typed-in value, not a cell of a table. The result asked for is a single value, not a table.</li>
+          <li>For several inputs, say <code>given</code> again. Each one can stand on a line of its own.</li>
+          <li>In a <code>with</code>, a list of names can share its <code>given</code>s, as in the last example. Each column is called what it asks for, or renamed: <code>cost = total_interest</code>. Such a list holds only names, and ends its <code>with</code>.</li>
+          <li>An input that the result doesn't depend on is an error.</li>
+          <li>A document can ask for at most 100 different sets of values. Each is a calculation of its own, so many of them over a long schedule are slow.</li>
+        </ul>
 
         <h2 id="tables">2. Tables</h2>
 
@@ -403,7 +473,10 @@ verify(anna + bo = 100%)</code></pre>
           <tr><td><code>where</code></td><td><a href="#filter">Keeps the rows that match</a></td></tr>
           <tr><td><code>with</code></td><td><a href="#columns">Adds calculated columns</a></td></tr>
           <tr><td><code>by</code></td><td><a href="#groups">Makes one row per group</a>, and with <code>across</code> <a href="#across">one column per value</a></td></tr>
-          <tr><td><code>rank</code></td><td>Adds a column that numbers the rows, as in <code>scores rank points desc</code></td></tr>
+          <tr><td><code>down</code></td><td><a href="#down">Turns columns into rows</a></td></tr>
+          <tr><td><code>cross</code></td><td><a href="#cross">Pairs every row with every row of another table</a></td></tr>
+          <tr><td><code>append</code></td><td><a href="#append">Puts the rows of another table after these</a></td></tr>
+          <tr><td><code>rank</code></td><td><a href="#rank">Adds a column that numbers the rows</a></td></tr>
           <tr><td><code>sort</code>, <code>limit</code></td><td><a href="#sort">Orders the rows and keeps the first ones</a></td></tr>
           <tr><td><code>keep</code>, <code>drop</code></td><td><a href="#keep">Chooses the columns</a></td></tr>
           <tr><td><code>complete</code></td><td><a href="#complete">Adds the rows that are missing from a sequence</a></td></tr>
@@ -413,7 +486,7 @@ verify(anna + bo = 100%)</code></pre>
           so this means the same as writing them all on one line: <code>top = expenses</code>, then
           <code>  sort amount desc</code> and <code>  limit 2 per month_start(date)</code> on the next lines.
           A line counts as a step if it starts with <code>where</code>, <code>by</code>, <code>with</code>, <code>keep</code>,
-          <code>drop</code>, <code>complete</code>, <code>rank</code>, <code>sort</code> or <code>limit</code> and is not
+          <code>drop</code>, <code>complete</code>, <code>down</code>, <code>cross</code>, <code>append</code>, <code>rank</code>, <code>sort</code> or <code>limit</code> (or <a href="#given"><code>given</code></a> before an input) and is not
           a name being defined (<code>limit = 5</code> is a column). A blank line ends the steps.
         </p>
 
@@ -441,6 +514,8 @@ sales_owner = b.owner
 n_big = count(expenses.amount where expenses.amount > 500)</code></pre>
         <ul>
           <li>A <code>where</code> runs to the end of the line. Parenthesise it to use it inside a bigger expression.</li>
+          <li>A row is kept only if the condition is true, so <code>rsvp &lt;&gt; "yes"</code> leaves out the rows with no answer. The result then says so, as in “1 blank left out”. Use <code>is_blank</code> or <code>replace_blank</code> to say what a blank means.</li>
+          <li>After a <code>with</code> or <code>keep</code> in the same statement, <code>table.column</code> still reaches a column, such as one the <code>with</code> added.</li>
           <li>No match, or more than one, is an error that says which value was missing or ambiguous. Matching is exact.</li>
           <li>
             Add <code>otherwise</code> to a single-value lookup for a fallback when nothing matches:
@@ -483,7 +558,8 @@ shares = expenses
   with share = amount / total
   with pct = round(share * 100, 1)</code></pre>
         <p>
-          Because <code>with</code> works one row at a time, a total over the same table has to be a line of its own, as
+          Because <code>with</code> works one row at a time, a total over the same table is a line of its own (or
+          <a href="#running"><code>per</code></a>), as
           <code>total</code> is above. <code>row</code> is the row number, <code>prev</code> the value on the row before,
           and <code>prev(n)</code> goes back <code>n</code> rows, which is what a calculation that builds on the
           row before needs: <code>balance = if(row = 1, start, prev * (1 + rate) + deposit)</code>. For a running total,
@@ -523,7 +599,7 @@ left = expenses
           A column whose name starts with <code>_</code> and a letter is a <strong>private</strong> step of the
           calculation: <code>_num_done = count(...)</code>, then <code>progress = concat(_num_done, "/", _num_total)</code>.
           The columns after it can read it, but it is not a column of the table, so tables made from it never carry it.
-          The editor still shows it (dimmed, under "Show hidden") so you can check the step. Use <code>@hidden</code>
+          Beside the code you can still see it (dimmed, under "Show hidden") so you can check the step. Use <code>@hidden</code>
           instead for data that must stay in the table but out of sight.
         </p>
 
@@ -567,7 +643,9 @@ per_dept = expenses by dept
           <code>by a across b</code> groups like <code>by a, b</code>, then turns the values of <code>b</code> into
           columns: one row per <code>a</code>, one column per <code>b</code>, as in a pivot table. The <code>with</code>
           after it says what goes in each cell. It is a single expression <strong>without a name</strong>, since the
-          columns are named by the values of <code>b</code>.
+          columns are named by the values of <code>b</code>. Where each cell has only one row, the column alone will
+          do: <code>with amount</code>. A cell with several rows is then an error, and needs <code>sum(amount)</code> or
+          another aggregate.
         </p>
         <pre data-snurra data-result><code>expenses = table
   person, category, amount
@@ -585,13 +663,102 @@ filled = expenses by person across category
         <ul>
           <li>A combination that doesn't occur is a blank cell, not zero. <code>otherwise</code> after the <code>with</code> puts a value there instead.</li>
           <li>There can be several keys before <code>across</code>, and exactly one after it.</li>
+          <li>A column is headed by its value as it is shown, so percents head with <code>%</code>.</li>
           <li>The columns come from the data, so they are for reading and charting; don't count on later lines naming them.</li>
           <li>Two values that differ only in case (<code>Food</code>, <code>food</code>) would give two columns with the same name, which is an error.</li>
         </ul>
 
+        <h3 id="down">Columns as rows: down</h3>
+        <p>
+          <code>down</code> turns columns into rows. <code>down item, amount from rent, food</code> gives each row of
+          the table one row per listed column: <code>item</code> holds the column's name, with underscores as spaces,
+          and <code>amount</code> its value. You choose the two new names. The columns you don't list are repeated.
+        </p>
+        <pre data-snurra data-result><code>budget = table
+  month, rent, food, fun_money
+  1,     9000, 4000, 1000
+  2,     9000, 4500, 800
+
+costs = budget down item, amount from rent, food, fun_money
+
+totals = costs by item with total = sum(amount)</code></pre>
+        <ul>
+          <li>The listed values must be of one kind, for example all numbers.</li>
+          <li>A list that ends in a comma goes on in the next line.</li>
+          <li><code>down</code> comes before <code>sort</code> and <code>limit</code>.</li>
+        </ul>
+
+        <h3 id="cross">Every combination: cross</h3>
+        <p>
+          <code>cross</code> pairs every row of a table with every row of another: <code>months cross people</code> has a
+          row for each person in each month, with the columns of both.
+        </p>
+        <pre data-snurra data-result><code>months = table
+  month
+  January
+  February
+
+people = table
+  name,   pay
+  Anna, 100
+  Bo,   200
+
+paid = months cross people
+
+by_person = paid by month across name with sum(pay)</code></pre>
+        <ul>
+          <li>The two tables can't have a column of the same name. Rename one first with <code>keep … as</code>.</li>
+          <li>Write a column by its own name afterwards, without the table's name before it.</li>
+          <li>The result can have at most 10 000 rows.</li>
+          <li><code>cross</code> comes before <code>sort</code> and <code>limit</code>.</li>
+        </ul>
+
+        <h3 id="append">Rows after rows: append</h3>
+        <p>
+          <code>append</code> puts the rows of one table after those of another, for figures that come from more than one
+          place.
+        </p>
+        <pre data-snurra data-result><code>quotes = table
+  trade,      amount
+  Plumbing, 44000
+  Painting, 12000
+
+changes = table
+  trade,      amount
+  Plumbing, 7800
+
+committed = quotes append changes
+
+per_trade = committed by trade with total = sum(amount)</code></pre>
+        <ul>
+          <li>Both tables need the same columns, matched by name. Use <code>keep … as</code> or <code>with</code> to make them match.</li>
+          <li>Each column holds one kind of value, such as numbers or text.</li>
+          <li>To see where a row came from, add that first: <code>with source = "quote"</code>.</li>
+          <li><code>append</code> comes before <code>sort</code> and <code>limit</code>.</li>
+        </ul>
+
+        <h3 id="rank">Numbering rows: rank</h3>
+        <p>
+          <code>rank</code> adds a column that numbers the rows by one or more keys, written as for <code>sort</code>.
+          The rows stay in their order.
+        </p>
+        <pre data-snurra data-result><code>scores = table
+  name, team, points
+  Anna, red,  12
+  Bo,   red,  15
+  Cleo, blue, 12
+  Dan,  blue, 12
+
+overall = scores rank points desc
+per_team = scores rank points desc per team dense as place</code></pre>
+        <ul>
+          <li>Rows that tie share a number and leave a gap after it (1, 2, 2, 4). With <code>dense</code> there is no gap. To split ties by the order of the rows, add <code>row</code> as a last key.</li>
+          <li><code>per</code> starts over for each value of its key, and <code>as</code> names the column, which is otherwise called <code>rank</code>.</li>
+        </ul>
+
         <h3 id="sort">Sorting and limiting</h3>
         <p>
-          <code>sort</code> and <code>limit</code> come at the end of a chain, <code>sort</code> first, and either one can be left out. <code>limit 3</code> keeps at most three rows: the first three, in whatever order the table has. Sort first and you get a top list. No <code>by</code> is needed for either.
+          <code>sort</code> and <code>limit</code> order a chain and cut it, <code>sort</code> first, and either one can be left out. <code>limit 3</code> keeps at most three rows: the first three, in whatever order the table has. Sort first and you get a top list. No <code>by</code> is needed for either.
         </p>
         <pre data-snurra data-result><code>expenses = table
   who,  amount
@@ -628,7 +795,7 @@ big = expenses where amount > 300 sort amount, who</code></pre>
           <li>The result says “3 of 4 rows” so a reader can see that rows were left out. Anything calculated from it afterwards only sees the kept rows.</li>
           <li>Rows that tie at the cut-off stay in the order they had, so the result never changes between runs.</li>
           <li>After a <code>with</code>, the sort happens last: <code>row</code> and <code>prev</code> still follow the original order, and the sort can use any column.</li>
-          <li>Only <code>keep</code> or <code>drop</code>, once, can follow <code>sort</code> and <code>limit</code>, not even a <code>where</code>.</li>
+          <li>After <code>sort</code> and <code>limit</code> only the columns can change: <code>with</code>, <code>rank</code>, <code>keep</code> and <code>drop</code> can follow, not <code>where</code> or <code>by</code>. A <code>with</code> there sees the rows in their new order, and only those that were kept: <code>payments sort date with n = row</code>.</li>
           <li><code>limit</code> still works as a column name.</li>
         </ul>
 
@@ -650,7 +817,7 @@ renamed = wide keep dept as team, limit as cap</code></pre>
         <p>
           <code>keep</code> and <code>drop</code> go in a chain after <code>where</code> and <code>with</code>. Before
           <code>sort</code> and <code>limit</code> the sort sees only the columns that are left:
-          <code>top = wide keep dept, limit sort limit desc limit 1</code>. After them, once, they only choose what is
+          <code>top = wide keep dept, limit sort limit desc limit 1</code>. After them they only choose what is
           shown, so a column that was needed for the order can go:
           <code>top = wide sort limit desc limit 1 keep dept</code>.
         </p>
@@ -696,7 +863,6 @@ final = last(growth.balance)</code></pre>
         <table>
           <tr><th>Hint</th><th>What it does</th></tr>
           <tr><td><code>@hidden</code></td><td><a href="#hidden">Keeps a line from the reader</a></td></tr>
-          <tr><td><code>@key</code></td><td><a href="#key">Shows a result first</a></td></tr>
           <tr><td><code>@note</code></td><td><a href="#notes">Adds a sentence for the reader</a></td></tr>
           <tr><td><code>@options</code></td><td><a href="#options">Offers values to pick from</a></td></tr>
           <tr><td><code>@picker</code></td><td><a href="#picker">Shows an input's choices among the results</a></td></tr>
@@ -742,23 +908,9 @@ gross = price * (1 + vat)      # shown to the author only
 
 total = gross * 2</code></pre>
         <p>
-          To hide a computed column, put it at the end of that column's line instead. An error is never hidden. The editor shows hidden
-          values dimmed behind a "Show N hidden" switch, and a reader is told that something is hidden.
-        </p>
-
-        <h3 id="key">Key results</h3>
-        <p>
-          A calculation reads from the top down, so its answer tends to end up last. <code>@key</code> shows a result first,
-          above the others, wherever its line is. With sheets, each sheet puts its own key results first.
-        </p>
-        <pre data-snurra data-result><code>price = 400_000
-years = 5
-yearly = price / years
-
-@key
-monthly = yearly / 12</code></pre>
-        <p>
-          It goes on a named, calculated value or table, not on an input, and can't be combined with <code>@hidden</code>.
+          To hide a computed column, put it at the end of that column's line instead. An error is never hidden. In <strong>Code &amp; results</strong> you can
+          show hidden results, dimmed, with "Show N hidden"; the other views leave them out. Hiding keeps nothing secret:
+          anyone with the document can read the code.
         </p>
 
         <h3 id="notes">Notes for the reader</h3>
@@ -814,7 +966,7 @@ price = lookup cars.price where cars.model = car</code></pre>
 
         <h4>Choices from a table</h4>
         <p>
-          <code>@options table.column</code> offers the values of a column of a table defined above, so the buttons follow
+          <code>@options table.column</code> offers the values of a column of a table, so the buttons follow
           the table. If the input's value is no longer in the column, the input says so.
         </p>
         <p>
@@ -1022,13 +1174,16 @@ left = income - rent</code></pre>
         <ul>
           <li>Writing <code>name = number</code>, or any other plain value, adds a field to the Inputs panel.</li>
           <li>A typed-in table is a grid. Tab and Enter move between cells, and typing in the empty last row adds a row.</li>
+          <li>Delete a row with its × button. To delete columns, click their headers and press Delete. Undo brings them back.</li>
+          <li>A column of text with repeating values, or of true and false, offers them in a ▾ list and completes them as you type.</li>
+          <li>Cells copied from a spreadsheet can be pasted into a grid. Tables of more than 1,000 rows are edited in the code.</li>
           <li>A grid marks a cell red when it is text in a column where at least two other cells are all numbers, or all dates: that one cell makes the column text.</li>
         </ul>
 
         <h3 id="help">Writing and getting help</h3>
         <ul>
           <li>Your document is saved in your browser as you type.</li>
-          <li>Autocomplete offers your names and the functions, and a table's columns after <code>table.</code>.</li>
+          <li>Autocomplete offers your names and the functions, a table's columns after <code>table.</code>, your top-level names after <code>global.</code>, and tables after <code>cross</code> and <code>append</code>. Typing <code>to</code> also offers <code>today</code>, which follows the current day, and today's date, which stays as written. Ctrl+; or Cmd+; writes today's date in the code, an input field or a table cell.</li>
           <li>Line numbers are hidden, since an error is marked in red and the problem list takes you to it. Turn them on under <strong>Settings</strong> in the header.</li>
           <li>Try <strong>Help → Examples</strong> to open a ready-made document. Choosing one replaces what you have, and undo (Ctrl or Cmd+Z) brings it back.</li>
         </ul>
@@ -1039,6 +1194,11 @@ left = income - rent</code></pre>
           <code>data = table</code> in the document's own spelling. Numbers like <code>33 333,33</code> or
           <code>1.234,56</code> become <code>33333.33</code> and <code>1234.56</code>; dates like
           <code>31.12.2024</code> become <code>2024-12-31</code>. Pasting below a table's last row adds rows to it.
+        </p>
+        <p>
+          Cells selected in a result can be copied the same way. Pasted onto an empty line they make a typed-in table,
+          which keeps the figures as they are now. Include the headers in what you select. Percents arrive as plain
+          numbers (<code>0.25</code>).
         </p>
         <p>
           snurra never guesses silently. If a value is ambiguous (<code>1,234</code>, or <code>03/04/2024</code>) and the
