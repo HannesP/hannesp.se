@@ -100,9 +100,9 @@
       .demo-name { font-weight: 700; margin-top: 6px; }
       .lead { font-size: 16px; color: var(--muted); }
     </style>
-    <script type="module" crossorigin src="./assets/docs-CxzvZbWQ.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/gridTable-Dem2AL36.js">
-    <link rel="stylesheet" crossorigin href="./assets/docs-B2TeAI39.css">
+    <script type="module" crossorigin src="./assets/docs-CtCbqQKy.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/gridTable-BWML33aG.js">
+    <link rel="stylesheet" crossorigin href="./assets/docs-Cr3ZMGvE.css">
   </head>
   <body>
     <header>
@@ -276,6 +276,17 @@ usual = bills with tax = price * global.vat</code></pre>
           <tr><td><code>to_number(t)</code>, <code>to_date(t)</code></td><td>Read text as a number (<code>1_234.5</code>, <code>12%</code>) or a date (<code>2026-03-14</code>)</td></tr>
         </table>
 
+        <p>
+          A text that holds several names is easier to read with a <code>$</code> before it: each <code>{name}</code>
+          in it is replaced by the value, written as <code>concat</code> writes it. <code>$"{done}/{total} items"</code>
+          is <code>concat(done, "/", total, " items")</code>. Only a name goes in braces (a column as <code>{t.col}</code>),
+          so work out anything else on a line of its own, and use <code>concat</code> for a brace in the text itself.
+          Without the <code>$</code>, braces are ordinary characters. A <code>$</code> text is a calculation, never an input.
+        </p>
+        <pre data-snurra data-result><code>done = 3
+total = 10
+progress = $"{done}/{total} items done"</code></pre>
+
         <h4>Maths</h4>
         <table>
           <tr><th>Function</th><th>What it does</th></tr>
@@ -415,9 +426,9 @@ rate = 3%
 monthly = 8_000
 
 schedule = year 1..10
-  with opening = if(row = 1, loan, prev.balance),
+  with opening  = if(row = 1, loan, prev.balance),
        interest = opening * rate,
-       balance = opening + interest - monthly * 12
+       balance  = opening + interest - monthly * 12
 
 total_interest = sum(schedule.interest)
 debt_left = last(schedule.balance)
@@ -624,7 +635,7 @@ budget = table
 per_dept = expenses by dept
   with total = sum(amount),
        limit = lookup budget.limit where budget.dept = expenses.dept,
-       left = limit - total
+       left  = limit - total
   sort total desc</code></pre>
         <ul>
           <li>Several keys are comma-separated. A computed key needs a name: <code>by month = month_start(date)</code>.</li>
@@ -837,7 +848,7 @@ rate = 5%
 deposit = 1_000
 
 growth = year 1..30
-  with balance = if(row = 1, start, prev) * (1 + rate) + deposit,
+  with balance  = if(row = 1, start, prev) * (1 + rate) + deposit,
        interest = if(row = 1, balance - start, balance - prev.balance)
 
 final = last(growth.balance)</code></pre>
@@ -852,6 +863,14 @@ final = last(growth.balance)</code></pre>
           <code>if(row &gt; n, prev(n), x)</code>: <code>x</code> in the first <code>n</code> rows, then the value <code>n</code> rows back.
           Series have at most 10,000 rows, and the result is an ordinary table.
         </p>
+        <p>
+          Rows are one apart. For another distance, say it with <code>step</code>, which also makes a range of dates.
+          The steps have to land exactly on the end of the range.
+        </p>
+        <pre data-snurra data-result><code>curve = x 0..2 step 0.5
+  with y = x^2
+
+months = d 2026-01-31..2026-04-30 step 1 month</code></pre>
 
         <h2 id="presentation">3. Presentation</h2>
 
@@ -1023,7 +1042,7 @@ deposit = 1_000
 @chart line
 growth = year 0..30
   with deposited = start + deposit * (row - 1),
-       balance = if(row = 1, start, prev * (1 + rate) + deposit)</code></pre>
+       balance   = if(row = 1, start, prev * (1 + rate) + deposit)</code></pre>
         <p>
           <code>@chart bar</code> suits categories, such as the groups of a <code>by</code>. The hint goes above the
           statement that makes the table.
@@ -1036,7 +1055,7 @@ growth = year 0..30
 
 @chart bar
 per_dept = expenses by dept
-  with total = sum(amount),
+  with total   = sum(amount),
        largest = max(amount)</code></pre>
         <p>
           There are no chart settings. The axis always starts at zero, a blank cell is a gap and never a zero, and a column
